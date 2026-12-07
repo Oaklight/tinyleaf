@@ -1,14 +1,14 @@
 {
-  "generated_by": "zerodep 2026.10.24",
+  "generated_by": "zerodep 2026.12.3",
   "lock_version": 1,
   "modules": {
     "httpserver": {
       "files": {
-        "httpserver.py": "8f2d76e03801a7638e09116f44bddc492391baa7837a926240c3bd30f7a83130"
+        "httpserver.py": "9564fe44ccdc78071acb90517ae401836e60c13a56c52b2c39335c7183c61bb2"
       },
       "requested": true,
-      "upstream_hash": "309a3fd37d99bc934ac6d589bf7ec0c7a6171b0bdc13da51fa2420ce78fcf472",
-      "version": "0.7.2"
+      "upstream_hash": "451322d0d99049354bfa958d2cbbbb568624af8698ef8bbc461fe2589e90c4db",
+      "version": "0.9.1"
     },
     "synctex": {
       "files": {
@@ -20,7 +20,7 @@
     }
   },
   "source": {
-    "ref": "v2026.11.11",
+    "ref": "v2026.12.3",
     "repo": "Oaklight/zerodep"
   }
 }
