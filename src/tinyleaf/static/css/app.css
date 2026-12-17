@@ -795,7 +795,6 @@ tr.diff-row-ctx .diff-code { color: var(--text); }
   animation: synctex-fade 1.5s ease-out forwards;
 }
 @keyframes synctex-fade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
-#btn-pdf-hd.active { background: var(--accent); color: #fff; }
 
 /* ── PDF Search Bar ── */
 #pdf-search-bar {

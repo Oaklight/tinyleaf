@@ -170,7 +170,6 @@ const I18N = {
     zoom_out: "Zoom out",
     fit_width: "Fit width",
     comfort_width: "Comfortable width",
-    toggle_hd: "Toggle HD/Fast",
     git_repo: "Git repository",
     keyboard_shortcuts: "Keyboard Shortcuts",
     shortcut_editing: "Editing",
@@ -482,7 +481,6 @@ const I18N = {
     zoom_out: "缩小",
     fit_width: "适应宽度",
     comfort_width: "舒适宽度",
-    toggle_hd: "高清/快速切换",
     git_repo: "Git 仓库",
     keyboard_shortcuts: "键盘快捷键",
     shortcut_editing: "编辑",
@@ -1063,7 +1061,6 @@ const S = {
   pdfDoc: null,
   pdfUrl: null,
   pdfZoom: 1.0,
-  pdfRenderHD: true,
   pdfTextPages: null,
   pdfSearchMatches: [],
   pdfSearchIndex: -1,
@@ -3359,7 +3356,7 @@ async function renderPDF() {
   pageInput.max = doc.numPages;
   document.getElementById("pdf-page-total").textContent = `/ ${doc.numPages}`;
 
-  const dpr = S.pdfRenderHD ? (window.devicePixelRatio || 2) : 1;
+  const dpr = window.devicePixelRatio || 2;
 
   for (let i = 1; i <= doc.numPages; i++) {
     const page = await doc.getPage(i);
@@ -6154,16 +6151,6 @@ document.getElementById("btn-pdf-zoom-comfort").onclick = () => {
   updateZoomLabel();
   renderPDF();
 };
-document.getElementById("btn-pdf-hd").onclick = () => {
-  S.pdfRenderHD = !S.pdfRenderHD;
-  document.getElementById("btn-pdf-hd").classList.toggle("active", S.pdfRenderHD);
-  localStorage.setItem("tinyleaf-pdf-hd", S.pdfRenderHD ? "1" : "0");
-  renderPDF();
-};
-// Init HD button state
-S.pdfRenderHD = localStorage.getItem("tinyleaf-pdf-hd") !== "0";
-document.getElementById("btn-pdf-hd").classList.toggle("active", S.pdfRenderHD);
-
 // ── PDF page navigation ──
 document.getElementById("btn-pdf-prev").onclick = () => {
   const input = document.getElementById("pdf-page-input");
