@@ -3,10 +3,6 @@
 @import url("https://cdn.jsdelivr.net/npm/@fontsource/jost@5.2.8/600.css");
 @import url("https://cdn.jsdelivr.net/npm/@fontsource/jost@5.2.8/700.css");
 @import url("https://cdn.jsdelivr.net/npm/@alleyway-boop/fonts@1.0.0/css/index.css");
-@import url("https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.2.5/400.css");
-@import url("https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.2.5/500.css");
-@import url("https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.2.5/600.css");
-@import url("https://cdn.jsdelivr.net/npm/@fontsource/iosevka@5.2.5/700.css");
 
 /* ── CSS Variables (Light - default, from llm-rosetta) ── */
 :root {
@@ -24,7 +20,7 @@
   --blue: #0969da;
   --radius: 8px;
   --font: "Jost", "Alibaba PuHuiTi 2.0", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --mono: "Iosevka", "SF Mono", "Cascadia Code", "Consolas", monospace;
+  --mono: "Menlo", "Monaco", "Consolas", "Liberation Mono", "Courier New", "Alibaba PuHuiTi 2.0", monospace;
   --sidebar-width: 260px;
   --toolbar-height: 48px;
   --statusbar-height: 28px;
@@ -351,6 +347,7 @@ input[type="checkbox"] { accent-color: var(--accent); }
   color: var(--text);
   font-weight: 500;
   transition: all 0.1s;
+  font-family: var(--mono);
 }
 .tree-dir-header:hover { background: var(--bg-hover); }
 .tree-dir-header .arrow {

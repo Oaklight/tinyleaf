@@ -59,9 +59,9 @@ _STATUS_CODES = {
 }
 
 # The current UI uses inline handlers and style attributes, so the first CSP
-# needs 'unsafe-inline'. Jost/Iosevka UI font CSS is imported from jsdelivr by
-# app.css, so those two directives allow that host; self-hosting the fonts is
-# a follow-up that lets the host be removed. Removing inline handlers/styles
+# needs 'unsafe-inline'. Jost and Chinese UI font CSS is imported from jsdelivr
+# by app.css, so those two directives allow that host; self-hosting the fonts
+# is a follow-up that lets the host be removed. Removing inline handlers/styles
 # is a separate follow-up.
 _SECURITY_HEADERS = {
     "Content-Security-Policy": (
