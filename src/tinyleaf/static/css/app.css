@@ -97,6 +97,8 @@ body {
 #editor-breadcrumb .icon-btn {
   width: 18px;
   height: 18px;
+  min-width: 18px;
+  min-height: 18px;
   padding: 2px;
 }
 
@@ -285,6 +287,10 @@ input[type="checkbox"] { accent-color: var(--accent); }
 /* ── Sidebar ── */
 .sidebar-section {
   border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
 }
 
 .sidebar-header {
@@ -330,6 +336,7 @@ input[type="checkbox"] { accent-color: var(--accent); }
 
 #file-tree {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: 2px 0;
 }
@@ -403,10 +410,10 @@ input[type="checkbox"] { accent-color: var(--accent); }
 .sidebar-tab:hover { color: var(--text); }
 .sidebar-tab.active { color: var(--text); border-bottom-color: var(--accent); }
 
-#sidebar-files { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
-#sidebar-git { display: none; flex-direction: column; flex: 1; overflow: hidden; }
-#sidebar-search { display: none; flex-direction: column; flex: 1; overflow: hidden; }
-#sidebar-outline { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+#sidebar-files { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+#sidebar-git { display: none; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+#sidebar-search { display: none; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+#sidebar-outline { display: none; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
 
 /* ── Outline panel ── */
 #outline-status {
@@ -900,6 +907,8 @@ tr.diff-row-ctx .diff-code { color: var(--text); }
   background: var(--bg-card);
   border-top: 1px solid var(--border);
   flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
 }
 #log-panel.open { height: 200px; }
 
@@ -921,7 +930,8 @@ tr.diff-row-ctx .diff-code { color: var(--text); }
 #log-header > * { flex-shrink: 0; }
 
 #log-content {
-  height: calc(100% - 30px);
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: 6px 14px;
   font-family: var(--mono);
@@ -1637,41 +1647,18 @@ textarea:focus-visible,
     min-width: 32px;
     min-height: 32px;
   }
+  #statusbar button,
+  #statusbar button.icon-btn,
+  #statusbar .layout-btn,
+  #statusbar .sidebar-status-toggle {
+    min-width: 0;
+    min-height: 0;
+  }
   button.sm { min-width: 32px; }
   .project-card .rename-btn,
   .project-card .remove-btn {
     min-width: 32px;
     min-height: 32px;
-  }
-  input[type="checkbox"] {
-    appearance: none;
-    -webkit-appearance: none;
-    width: 32px;
-    height: 32px;
-    min-width: 32px;
-    min-height: 32px;
-    margin: 0;
-    border: 2px solid var(--border);
-    border-radius: 6px;
-    background: var(--bg);
-    cursor: pointer;
-    position: relative;
-    flex-shrink: 0;
-  }
-  input[type="checkbox"]:checked {
-    background: var(--accent);
-    border-color: var(--accent);
-  }
-  input[type="checkbox"]:checked::after {
-    content: "";
-    position: absolute;
-    left: 10px;
-    top: 4px;
-    width: 8px;
-    height: 16px;
-    border: solid #fff;
-    border-width: 0 2px 2px 0;
-    transform: rotate(45deg);
   }
 }
 
@@ -1700,6 +1687,13 @@ textarea:focus-visible,
     min-width: 44px;
     min-height: 44px;
   }
+  #statusbar button,
+  #statusbar button.icon-btn,
+  #statusbar .layout-btn,
+  #statusbar .sidebar-status-toggle {
+    min-width: 0;
+    min-height: 0;
+  }
   button.sm { min-width: 44px; }
   .project-card .rename-btn,
   .project-card .remove-btn {
@@ -1715,34 +1709,11 @@ textarea:focus-visible,
   }
   .settings-popup-item select { min-height: 44px; }
   input[type="checkbox"] {
-    appearance: none;
-    -webkit-appearance: none;
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    min-height: 44px;
-    margin: 0;
-    border: 2px solid var(--border);
-    border-radius: 8px;
-    background: var(--bg);
-    cursor: pointer;
-    position: relative;
-    flex-shrink: 0;
-  }
-  input[type="checkbox"]:checked {
-    background: var(--accent);
-    border-color: var(--accent);
-  }
-  input[type="checkbox"]:checked::after {
-    content: "";
-    position: absolute;
-    left: 15px;
-    top: 8px;
-    width: 10px;
+    width: 20px;
     height: 20px;
-    border: solid #fff;
-    border-width: 0 3px 3px 0;
-    transform: rotate(45deg);
+    margin: 0;
+    cursor: pointer;
+    flex-shrink: 0;
   }
 }
 
