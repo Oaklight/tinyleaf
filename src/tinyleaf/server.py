@@ -788,11 +788,11 @@ def api_rename_path(request, name):
     return handle_rename_path(request.json(), _config, name)
 
 
-@app.post("/api/projects/<name>/upload")
-def api_upload(request, name):
+@app.post("/api/projects/<name>/upload", stream_body=True)
+async def api_upload(request, name):
     from tinyleaf.handlers import handle_upload
 
-    return handle_upload(request, _config, name)
+    return await handle_upload(request, _config, name)
 
 
 # ── Git routes ──

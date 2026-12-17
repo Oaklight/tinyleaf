@@ -11,6 +11,7 @@ import os
 import re
 import stat
 import subprocess
+import tempfile
 import threading
 import time
 import zipfile
@@ -634,11 +635,27 @@ def handle_rename_path(body, config, name):
     return {"old_path": old_path, "new_path": new_path, "renamed": True}
 
 
-def handle_upload(request, config, name):
-    """Handle multipart file upload.
+def _parse_multipart_headers(raw_headers):
+    """Return ``(field_name, filename)`` from multipart part headers."""
+    disposition = ""
+    for line in re.split(r"\r?\n", raw_headers.decode("utf-8", errors="replace")):
+        if line.lower().startswith("content-disposition:"):
+            disposition = line.split(":", 1)[1].strip()
+            break
+    name_match = re.search(r'name="([^"]*)"', disposition)
+    filename_match = re.search(r'filename="([^"]*)"', disposition)
+    name = name_match.group(1) if name_match else ""
+    filename = filename_match.group(1) if filename_match else None
+    return name, filename
 
-    This handler receives the raw Request object because it needs
-    direct access to the request body and headers for multipart parsing.
+
+async def handle_upload(request, config, name):
+    """Stream a multipart upload straight to disk.
+
+    The upload route opts into ``stream_body=True`` so ``request.body`` is not
+    buffered as one 50 MB blob. File bytes are written to a temporary file in
+    the project as they arrive and moved into place after the multipart body
+    has been parsed; the memory cost is one chunk per request.
     """
     project_dir = _get_project_dir(config, name)
 
@@ -657,55 +674,140 @@ def handle_upload(request, config, name):
         abort(400, "Missing boundary")
     assert boundary is not None
 
-    body = request.body
+    boundary_bytes = boundary.encode("utf-8", errors="replace")
+    first_delim = b"--" + boundary_bytes
+    marker = b"\r\n--" + boundary_bytes
 
-    boundary_bytes = ("--" + boundary).encode()
-    parts = body.split(boundary_bytes)
-
-    uploaded = []
+    buf = b""
+    state = "preamble"
+    part_filename = None
+    field_chunks: list[bytes] | None = None
     target_dir = ""
+    current_file = None
+    temp_path = None
+    pending: list[tuple[str, str]] = []
+    all_temps: list[str] = []
 
-    for part in parts:
-        if not part or part == b"--\r\n" or part == b"--":
-            continue
-        if b"Content-Disposition:" not in part:
-            continue
+    try:
+        async for chunk in request.body_stream():
+            buf += chunk
+            progressed = True
+            while progressed:
+                progressed = False
+                if state == "preamble":
+                    idx = buf.find(first_delim)
+                    if idx < 0:
+                        keep = len(first_delim) - 1
+                        if len(buf) > keep:
+                            buf = buf[-keep:]
+                        break
+                    buf = buf[idx + len(first_delim) :]
+                    state = "after_delim"
+                    progressed = True
+                elif state == "after_delim":
+                    if len(buf) < 2:
+                        break
+                    if buf.startswith(b"\r\n"):
+                        buf = buf[2:]
+                        state = "headers"
+                        progressed = True
+                    elif buf.startswith(b"\n"):
+                        buf = buf[1:]
+                        state = "headers"
+                        progressed = True
+                    elif buf.startswith(b"--"):
+                        state = "done"
+                        buf = b""
+                    else:
+                        abort(400, "Malformed multipart boundary")
+                elif state == "headers":
+                    sep_len = 4
+                    idx = buf.find(b"\r\n\r\n")
+                    if idx < 0:
+                        idx = buf.find(b"\n\n")
+                        sep_len = 2
+                    if idx < 0:
+                        break
+                    raw_headers = buf[:idx]
+                    buf = buf[idx + sep_len :]
+                    part_name, part_filename = _parse_multipart_headers(raw_headers)
+                    if part_filename:
+                        fd, temp_path = tempfile.mkstemp(
+                            prefix=".tinyleaf-upload-", dir=project_dir
+                        )
+                        all_temps.append(temp_path)
+                        current_file = os.fdopen(fd, "wb")
+                        part_filename = os.path.basename(part_filename)
+                        state = "file"
+                    else:
+                        field_chunks = [] if part_name == "target_dir" else None
+                        state = "field"
+                    progressed = True
+                elif state == "field":
+                    idx = buf.find(marker)
+                    if idx >= 0:
+                        if field_chunks is not None:
+                            field_chunks.append(buf[:idx])
+                            target_dir = (
+                                b"".join(field_chunks).decode("utf-8", errors="replace").strip()
+                            )
+                        buf = buf[idx + len(marker) :]
+                        field_chunks = None
+                        state = "after_delim"
+                        progressed = True
+                    else:
+                        keep = len(marker) - 1
+                        if len(buf) > keep:
+                            if field_chunks is not None:
+                                field_chunks.append(buf[:-keep])
+                            buf = buf[-keep:]
+                        break
+                elif state == "file":
+                    idx = buf.find(marker)
+                    if idx >= 0:
+                        assert current_file is not None
+                        assert temp_path is not None
+                        current_file.write(buf[:idx])
+                        current_file.close()
+                        current_file = None
+                        pending.append((part_filename or "", temp_path))
+                        temp_path = None
+                        buf = buf[idx + len(marker) :]
+                        state = "after_delim"
+                        progressed = True
+                    else:
+                        keep = len(marker) - 1
+                        if len(buf) > keep:
+                            assert current_file is not None
+                            current_file.write(buf[:-keep])
+                            buf = buf[-keep:]
+                        break
+                elif state == "done":
+                    buf = b""
+                    break
 
-        header_end = part.find(b"\r\n\r\n")
-        if header_end < 0:
-            continue
-        headers_raw = part[:header_end].decode("utf-8", errors="replace")
-        file_data = part[header_end + 4 :]
-        if file_data.endswith(b"\r\n"):
-            file_data = file_data[:-2]
+        if state != "done":
+            abort(400, "Incomplete multipart upload")
 
-        if 'name="target_dir"' in headers_raw:
-            target_dir = file_data.decode("utf-8", errors="replace").strip()
-            continue
+        uploaded = []
+        for filename, tmp_path in pending:
+            rel_path = os.path.join(target_dir, filename) if target_dir else filename
+            full_path = os.path.join(project_dir, rel_path)
+            if not _is_within_project(project_dir, full_path):
+                continue
+            os.makedirs(os.path.dirname(full_path), exist_ok=True)
+            os.replace(tmp_path, full_path)
+            uploaded.append(rel_path)
 
-        filename = None
-        for line in headers_raw.split("\r\n"):
-            if "filename=" in line:
-                idx = line.index("filename=")
-                fname_raw = line[idx + 9 :].split(";")[0].strip('" ')
-                if fname_raw:
-                    filename = os.path.basename(fname_raw)
-                break
-
-        if not filename:
-            continue
-
-        rel_path = os.path.join(target_dir, filename) if target_dir else filename
-        full_path = os.path.join(project_dir, rel_path)
-        if not _is_within_project(project_dir, full_path):
-            continue
-
-        os.makedirs(os.path.dirname(full_path), exist_ok=True)
-        with open(full_path, "wb") as f:
-            f.write(file_data)
-        uploaded.append(rel_path)
-
-    return {"uploaded": uploaded, "count": len(uploaded)}
+        return {"uploaded": uploaded, "count": len(uploaded)}
+    finally:
+        if current_file is not None:
+            current_file.close()
+        for tmp_path in all_temps:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
 
 
 # ── Config ──
@@ -740,14 +842,33 @@ def handle_put_config(body, config, name):
 # ── Compile ──
 
 
+def _resolve_compile_main_file(project_dir, body, config_data):
+    """Pick the TeX file to compile.
+
+    The currently open .tex file wins when it exists inside the project.
+    Otherwise fall back to the selected main file or auto-detection.
+    """
+    current = body.get("current_file")
+    if isinstance(current, str) and current.lower().endswith(".tex"):
+        full = os.path.join(project_dir, current)
+        try:
+            if (
+                not os.path.isabs(current)
+                and _is_within_project(project_dir, full)
+                and os.path.isfile(full)
+            ):
+                return os.path.relpath(full, project_dir)
+        except OSError:
+            pass
+    return body.get("main_file") or config_data.get("main_file") or _detect_main_file(project_dir)
+
+
 async def handle_compile(body, config, name):
     project_dir = _get_project_dir(config, name)
 
     config_data = _read_project_config(project_dir)
 
-    main_file = (
-        body.get("main_file") or config_data.get("main_file") or _detect_main_file(project_dir)
-    )
+    main_file = _resolve_compile_main_file(project_dir, body, config_data)
     engine = body.get("engine") or config_data.get("engine", "pdflatex")
 
     use_docker = body.get("use_docker", config_data.get("use_docker", config["use_docker"]))
