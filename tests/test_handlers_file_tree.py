@@ -75,3 +75,21 @@ def test_broken_symlink_does_not_raise(tmp_path):
 
     dangling = _find(tree, "dangling")
     assert dangling["type"] == "file"
+
+
+def test_entry_vanishing_mid_scan_is_skipped(tmp_path, monkeypatch):
+    (tmp_path / "main.tex").write_text("x", encoding="utf-8")
+    real_listdir = os.listdir
+
+    def fake_listdir(path):
+        items = real_listdir(path)
+        if os.path.abspath(path) == str(tmp_path):
+            items.append("vanished")
+        return items
+
+    monkeypatch.setattr(handlers.os, "listdir", fake_listdir)
+
+    tree = handlers._build_file_tree(str(tmp_path), str(tmp_path))
+
+    assert _find(tree, "vanished") is None
+    assert _find(tree, "main.tex") is not None

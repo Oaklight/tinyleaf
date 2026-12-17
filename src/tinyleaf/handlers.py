@@ -9,6 +9,7 @@ import io
 import json
 import os
 import re
+import stat
 import subprocess
 import threading
 import time
@@ -501,7 +502,14 @@ def _build_file_tree(base_dir, current_dir):
         full = os.path.join(current_dir, item)
         rel = os.path.relpath(full, base_dir)
 
-        if os.path.islink(full):
+        try:
+            st = os.lstat(full)
+        except OSError:
+            # The entry vanished between listdir and lstat (for example a
+            # worktree being created or removed concurrently).
+            continue
+
+        if stat.S_ISLNK(st.st_mode):
             # Never follow symlinks: a self-referential link would recurse
             # forever, and a link can point outside the project. Present a
             # symlinked directory as an empty directory.
@@ -513,18 +521,16 @@ def _build_file_tree(base_dir, current_dir):
                         "name": item,
                         "path": rel,
                         "type": "file",
-                        "mtime": os.lstat(full).st_mtime,
+                        "mtime": st.st_mtime,
                     }
                 )
             continue
 
-        if os.path.isdir(full):
+        if stat.S_ISDIR(st.st_mode):
             children = _build_file_tree(base_dir, full)
             dirs_list.append({"name": item, "path": rel, "type": "dir", "children": children})
         else:
-            files_list.append(
-                {"name": item, "path": rel, "type": "file", "mtime": os.path.getmtime(full)}
-            )
+            files_list.append({"name": item, "path": rel, "type": "file", "mtime": st.st_mtime})
 
     return dirs_list + files_list
 
