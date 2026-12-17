@@ -1,24 +1,31 @@
-# tinyleaf
-
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/tinyleaf-leafpen-readme-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/brand/tinyleaf-leafpen-readme-light.svg">
-    <img src="assets/brand/tinyleaf-leafpen-readme.svg" alt="Tinyleaf" width="560">
+    <source media="(prefers-color-scheme: dark)" srcset="https://cdn.jsdelivr.net/gh/Oaklight/tinyleaf@master/assets/brand/tinyleaf-leafpen-readme-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://cdn.jsdelivr.net/gh/Oaklight/tinyleaf@master/assets/brand/tinyleaf-leafpen-readme-light.svg">
+    <img src="https://cdn.jsdelivr.net/gh/Oaklight/tinyleaf@master/assets/brand/tinyleaf-leafpen-readme.svg" alt="Tinyleaf" width="560">
   </picture>
 </p>
 
-[![PyPI version](https://img.shields.io/pypi/v/tinyleaf?color=green)](https://pypi.org/project/tinyleaf/)
-[![GitHub release](https://img.shields.io/github/v/release/Oaklight/tinyleaf?color=green)](https://github.com/Oaklight/tinyleaf/releases/latest)
-[![CI](https://github.com/Oaklight/tinyleaf/actions/workflows/lint.yml/badge.svg)](https://github.com/Oaklight/tinyleaf/actions/workflows/lint.yml)
-[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
-[![Documentation](https://img.shields.io/badge/docs-readthedocs-blue)](https://tinyleaf.readthedocs.io)
+<p align="center">
+  <a href="https://pypi.org/project/tinyleaf/"><img src="https://img.shields.io/pypi/v/tinyleaf?color=green" alt="PyPI version"></a>
+  <a href="https://github.com/Oaklight/tinyleaf/releases/latest"><img src="https://img.shields.io/github/v/release/Oaklight/tinyleaf?color=green" alt="GitHub release"></a>
+  <a href="https://github.com/Oaklight/tinyleaf/actions/workflows/lint.yml"><img src="https://github.com/Oaklight/tinyleaf/actions/workflows/lint.yml/badge.svg" alt="CI"></a>
+  <a href="https://www.gnu.org/licenses/agpl-3.0"><img src="https://img.shields.io/badge/License-AGPL_v3-blue.svg" alt="License: AGPL v3"></a>
+  <a href="https://tinyleaf.readthedocs.io"><img src="https://img.shields.io/badge/docs-readthedocs-blue" alt="Documentation"></a>
+</p>
 
-[中文版](./README_zh.md) | [Documentation](https://tinyleaf.readthedocs.io) | [Brand assets](./BRAND.md)
+<p align="center">
+  <a href="https://github.com/Oaklight/tinyleaf/blob/master/README_zh.md">中文版</a> ·
+  <a href="https://tinyleaf.readthedocs.io">Documentation</a> ·
+  <a href="https://github.com/Oaklight/tinyleaf/blob/master/BRAND.md">Brand assets</a>
+</p>
 
 **Tinyleaf is a tiny, local-first TeX editor that runs in your browser.**
 
-It is built for people who want an Overleaf-like editing experience without running a full Overleaf stack. Install one Python package, point it at a LaTeX project, and edit from a clean web UI with PDF preview, compile logs, Git tools, search, outline, and multi-tab editing.
+It gives you an Overleaf-like editing experience without a full Overleaf stack.
+Install one Python package, point it at a LaTeX project, and edit from a clean web
+UI with PDF preview, compile logs, Git tools, search, outline, and multi-tab
+editing.
 
 ```bash
 pip install tinyleaf
@@ -39,7 +46,7 @@ Tinyleaf sits between a local editor and a full collaborative LaTeX platform:
 
 - **Local-first** — your projects stay on your filesystem
 - **Self-hosted** — run it on your laptop, workstation, lab server, or VPS
-- **Small runtime** — no database, no Node.js service, no Redis, no MongoDB
+- **Small runtime** — Python standard library only; no database, Node.js service, Redis, or MongoDB
 - **Browser UI** — CodeMirror editor, PDF preview, file tree, Git panel, and settings
 - **Flexible compilation** — Dockerized TeX Live by default, or local `latexmk` with `--no-docker`
 - **Single-user focused** — designed for individual writing workflows, not a multi-user SaaS clone
@@ -49,16 +56,18 @@ Tinyleaf sits between a local editor and a full collaborative LaTeX platform:
 ### Editing
 
 - CodeMirror 6 editor with LaTeX syntax highlighting
-- Multi-tab editing with quick open (`Ctrl+P`)
+- Multi-tab editing with quick open and command palette (`Ctrl+P`)
 - Auto-pair `\begin{...}` / `\end{...}`
-- Project-wide search
+- Find in file and project-wide search
 - LaTeX outline sidebar with recursive `\input` / `\include` support
 - `\ref{}`, `\cite{}`, and `\label{}` autocomplete from project symbols
+- Deep links to a project, file, and line
+- English and Chinese UI, 7 UI themes with light/dark mode
 
 ### PDF and compilation
 
 - PDF.js preview with live reload
-- Page navigation, zoom controls, and text search
+- Page navigation, zoom controls, and PDF text search
 - Real-time compile logs over SSE
 - Clickable `file.tex:line` entries in compile output
 - SyncTeX forward/reverse search
@@ -69,10 +78,11 @@ Tinyleaf sits between a local editor and a full collaborative LaTeX platform:
 
 - Single-project mode: open any directory directly
 - Multi-project registry stored at `~/.config/tinyleaf/projects.json`
+- Project cards with compile status and quick actions
 - File tree with create, upload, rename, delete, and search
-- Git status, diff, commit, push, pull, and log from the UI
-- 7 UI themes with light/dark mode
-- English and Chinese UI
+- Artifact-aware file tree and Git changes list
+- Git status, diff, commit, push, pull, log, branches, and worktrees
+- Ignore build artifacts from the Git panel
 
 ## Installation
 
@@ -80,7 +90,8 @@ Tinyleaf sits between a local editor and a full collaborative LaTeX platform:
 pip install tinyleaf
 ```
 
-Tinyleaf has **zero Python runtime dependencies** beyond the standard library. The web editor assets are bundled with the package.
+Tinyleaf has **zero Python runtime dependencies** beyond the standard library.
+The web editor assets are bundled with the package.
 
 For compilation, choose one of:
 
@@ -93,13 +104,12 @@ For compilation, choose one of:
 
 ```text
 usage: tinyleaf [-h] [-V] [--projects-dir DIR] [--config-dir DIR]
-                [--browse-root DIR]
-                [--token TOKEN | --token-file FILE] [--allowed-host HOST]
-                [--read-only] [--insecure-no-auth]
-                [--json | --print-url] [--pid-file PATH]
-                [--log-file PATH] [--log-level LEVEL]
+                [--browse-root DIR] [--token TOKEN] [--token-file FILE]
+                [--allowed-host HOST] [--read-only] [--insecure-no-auth]
+                [--json] [--print-url] [--pid-file PATH] [--log-file PATH]
                 [--docker | --no-docker] [--image IMAGE] [--port PORT]
-                [--host HOST] [--no-browser]
+                [--host HOST] [--no-browser] [--ssl-cert FILE]
+                [--ssl-key FILE]
                 [project_path]
 ```
 
@@ -125,9 +135,14 @@ tinyleaf ~/papers/my-paper --host 0.0.0.0 --port 14159 \
 tinyleaf
 ```
 
+By default Tinyleaf binds to `127.0.0.1` with no authentication. Binding to a
+non-loopback address requires a token; use `--allowed-host` when serving behind
+a hostname or reverse proxy, and `--read-only` to reject every mutating request.
+
 ## Multi-project registry
 
-When launched without a `project_path`, Tinyleaf opens a project registry. The registry maps project names to absolute paths anywhere on the filesystem.
+When launched without a `project_path`, Tinyleaf opens a project registry. The
+registry maps project names to absolute paths anywhere on the filesystem.
 
 From the project page you can:
 
@@ -138,15 +153,27 @@ From the project page you can:
 
 ## Keyboard shortcuts
 
+On macOS, the Mod key is `Cmd` instead of `Ctrl`.
+
 | Shortcut | Action |
 |---|---|
 | `Ctrl+S` | Save current file |
+| `Ctrl+F` / `Ctrl+H` | Find / replace in file |
 | `Ctrl+Enter` | Compile |
-| `Ctrl+P` | Quick open |
-| `Ctrl+Shift+F` | Project search |
-| `Ctrl+Shift+C` | Git commit |
-| `Ctrl+Shift+P` | Git push |
+| `Ctrl+\`` | Toggle compile log |
+| `Ctrl+P` | Quick open / command palette |
+| `Ctrl+B` | Toggle sidebar |
+| `Ctrl+Shift+E` / `G` / `F` / `O` | Files / Git / Search / Outline tab |
+| `Ctrl+Tab` / `Ctrl+Shift+Tab` | Next / previous tab |
+| `Ctrl+W` | Close tab |
+| `Ctrl+Shift+Alt+C` | Git commit |
+| `Ctrl+Shift+Alt+P` | Git push |
+| `Ctrl+Shift+Enter` | SyncTeX forward search |
+| `Ctrl+F` (PDF pane) | Search PDF text |
+| `Ctrl+Shift+1` / `2` / `3` | Editor / split / PDF layout |
 | `Ctrl+/` | Shortcut help |
+
+Shortcuts can be overridden in Settings.
 
 ## Docker Compose
 
@@ -180,13 +207,15 @@ value before starting Compose.
 | Git workflow | Built-in lightweight UI | Git Bridge |
 | Collaboration | Single-user focused | Multi-user |
 
-Tinyleaf is not trying to replace the full Overleaf collaboration model. It is for writers who want a fast, self-hosted browser editor for their own TeX projects.
+Tinyleaf is not trying to replace the full Overleaf collaboration model. It is
+for writers who want a fast, self-hosted browser editor for their own TeX
+projects.
 
 ## Documentation
 
 - [Documentation](https://tinyleaf.readthedocs.io)
-- [Brand assets](./BRAND.md)
-- [Trademark and naming policy](./TRADEMARKS.md)
+- [Brand assets](https://github.com/Oaklight/tinyleaf/blob/master/BRAND.md)
+- [Trademark and naming policy](https://github.com/Oaklight/tinyleaf/blob/master/TRADEMARKS.md)
 
 ## License
 
