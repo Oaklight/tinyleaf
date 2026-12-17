@@ -3174,7 +3174,6 @@ async function compile() {
 
   const engine = document.getElementById("engine-select").value;
   startCompileUI();
-  openLog();
   clearLog();
   setStatus(t("compiling"));
 
@@ -3217,6 +3216,7 @@ async function compile() {
       } else {
         setStatus(t("compile_failed"), "error");
         document.getElementById("log-status").innerHTML = `<span class="badge error">FAILED</span>`;
+        openLog();
         finishCompileUI("failed");
       }
       if (d.pdf_url) loadPDF(d.pdf_url, S._preCompileView || {});
