@@ -110,7 +110,9 @@ build-binary-musl:
 			apk add --no-cache gcc musl-dev python3-dev git >/dev/null && \
 			pip install --break-system-packages patchelf -q && \
 			pip install --break-system-packages -e "." -q && \
-			pip install --break-system-packages "nuitka[onefile]" ordered-set -q && \
+			# Nuitka 4.4.x checks ldd exit codes; Alpine's statically linked
+			# Python makes ldd fail on extension modules. Keep 4.3.5 for musl.
+			pip install --break-system-packages "nuitka[onefile]==4.3.5" ordered-set -q && \
 			printf "from tinyleaf.cli import main\nmain()\n" > /tmp/_entry.py && \
 			python -m nuitka \
 				--standalone --onefile \
