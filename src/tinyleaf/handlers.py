@@ -962,9 +962,17 @@ def handle_word_count(config, name):
     if use_docker:
         _validate_docker_image(docker_image, config)
 
-    texcount_cmd = ["texcount", "-inc", "-sum", "-merge", main_file]
+    # texcount resolves \input and \include relative to the working directory,
+    # not relative to the main file. Run it from the main file's directory so
+    # projects with the main file in a subdirectory count included files.
+    main_dir = os.path.dirname(main_file)
+    if main_dir == ".":
+        main_dir = ""
+    main_name = os.path.basename(main_file)
+    texcount_cmd = ["texcount", "-inc", "-sum", "-merge", main_name]
 
     if use_docker:
+        workdir = f"/workspace/{main_dir}" if main_dir else "/workspace"
         cmd = [
             "docker",
             "run",
@@ -972,13 +980,13 @@ def handle_word_count(config, name):
             "-v",
             f"{project_dir}:/workspace",
             "-w",
-            "/workspace",
+            workdir,
             docker_image,
         ] + texcount_cmd
         cwd = None
     else:
         cmd = texcount_cmd
-        cwd = project_dir
+        cwd = os.path.join(project_dir, main_dir) if main_dir else project_dir
 
     try:
         result = subprocess.run(
