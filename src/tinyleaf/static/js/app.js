@@ -3182,7 +3182,14 @@ async function compile() {
   setStatus(t("compiling"));
 
   try {
-    const body = { engine, main_file: S.mainFile, use_docker: S.useDocker };
+    // Compile the active .tex file when there is one; the selected main file
+    // is the fallback for non-TeX tabs and API clients.
+    const body = {
+      engine,
+      main_file: S.mainFile,
+      current_file: S.currentFile || null,
+      use_docker: S.useDocker,
+    };
     if (S.useDocker) body.docker_image = S.dockerImage;
 
     const result = await api("POST", `/api/projects/${enc(S.projectName)}/compile`, body);

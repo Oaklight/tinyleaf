@@ -842,14 +842,33 @@ def handle_put_config(body, config, name):
 # ── Compile ──
 
 
+def _resolve_compile_main_file(project_dir, body, config_data):
+    """Pick the TeX file to compile.
+
+    The currently open .tex file wins when it exists inside the project.
+    Otherwise fall back to the selected main file or auto-detection.
+    """
+    current = body.get("current_file")
+    if isinstance(current, str) and current.lower().endswith(".tex"):
+        full = os.path.join(project_dir, current)
+        try:
+            if (
+                not os.path.isabs(current)
+                and _is_within_project(project_dir, full)
+                and os.path.isfile(full)
+            ):
+                return os.path.relpath(full, project_dir)
+        except OSError:
+            pass
+    return body.get("main_file") or config_data.get("main_file") or _detect_main_file(project_dir)
+
+
 async def handle_compile(body, config, name):
     project_dir = _get_project_dir(config, name)
 
     config_data = _read_project_config(project_dir)
 
-    main_file = (
-        body.get("main_file") or config_data.get("main_file") or _detect_main_file(project_dir)
-    )
+    main_file = _resolve_compile_main_file(project_dir, body, config_data)
     engine = body.get("engine") or config_data.get("engine", "pdflatex")
 
     use_docker = body.get("use_docker", config_data.get("use_docker", config["use_docker"]))
