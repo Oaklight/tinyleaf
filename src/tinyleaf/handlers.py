@@ -433,6 +433,7 @@ def handle_browse_filesystem(query_params, config):
 SEARCH_MAX_RESULTS = 100
 SEARCH_MAX_VISITED = 20000
 SEARCH_MAX_DEPTH = 5
+SEARCH_RAW_CAP = 2000
 SEARCH_TIME_BUDGET = 2.0
 # Directories that are large and never hold a project the user is looking for.
 SEARCH_SKIP_DIRS = (
@@ -486,7 +487,7 @@ def _run_search_command(cmd, cwd):
             line = line.rstrip("\n")
             if line:
                 lines.append(line)
-            if len(lines) >= SEARCH_MAX_RESULTS * 4:
+            if len(lines) >= SEARCH_RAW_CAP:
                 capped = True
                 break
     finally:
@@ -514,8 +515,9 @@ def _search_with_fd(binary, base, needle, show_hidden):
     if show_hidden:
         cmd.append("--hidden")
     for name in SEARCH_SKIP_DIRS:
-        cmd += ["--exclude", name]
-    cmd += [needle, "."]
+        cmd += ["--exclude", f"**/{name}/*"]
+    # "--" ends option parsing so a query like "--exec=x" stays a pattern.
+    cmd += ["--", needle, "."]
     return _run_search_command(cmd, base)
 
 
@@ -523,15 +525,23 @@ def _search_with_find(binary, base, needle, show_hidden):
     def glob_escape(text):
         return re.sub(r"([\\*?\[])", r"\\\1", text)
 
-    prune = [n for n in SEARCH_SKIP_DIRS]
+    pattern = ["-iname", f"*{glob_escape(needle)}*"]
+
+    def any_name(names):
+        expr = ["("]
+        for i, name in enumerate(names):
+            if i:
+                expr.append("-o")
+            expr += ["-name", name]
+        return expr + [")"]
+
+    cmd = [binary, base, "-mindepth", "1", "-maxdepth", str(SEARCH_MAX_DEPTH)]
     if not show_hidden:
-        prune.append(".*")
-    cmd = [binary, base, "-mindepth", "1", "-maxdepth", str(SEARCH_MAX_DEPTH), "("]
-    for i, name in enumerate(prune):
-        if i:
-            cmd.append("-o")
-        cmd += ["-name", name]
-    cmd += [")", "-prune", "-o", "-type", "d", "-iname", f"*{glob_escape(needle)}*", "-print"]
+        cmd += any_name([".*"]) + ["-prune", "-o"]
+    # A noise directory may match itself, but is not entered.
+    cmd += any_name(SEARCH_SKIP_DIRS) + ["-type", "d", "-prune", "-a", "("]
+    cmd += ["(", *pattern, "-print", ")", "-o", "-true", ")", "-o"]
+    cmd += ["-type", "d", *pattern, "-print"]
     return _run_search_command(cmd, base)
 
 
@@ -562,7 +572,7 @@ def _search_with_python(base, needle, show_hidden):
                 if needle in name.lower():
                     results.append(entry.path)
                 if (
-                    len(results) >= SEARCH_MAX_RESULTS * 4
+                    len(results) >= SEARCH_RAW_CAP
                     or visited >= SEARCH_MAX_VISITED
                     or time.monotonic() > deadline
                 ):
@@ -592,7 +602,7 @@ def handle_search_filesystem(query_params, config):
     base = _resolve_browse_path(query_params, roots)
     if os.path.realpath(base) == os.path.abspath(os.sep):
         abort(400, "Search from a narrower folder than the filesystem root")
-    raw = query_params.get("q", [""])[0].strip().strip("/")
+    raw = re.sub(r"/+", "/", query_params.get("q", [""])[0].strip()).strip("/")
     query = raw.lower()
     if not query:
         return {"path": base, "results": [], "truncated": False}
@@ -616,7 +626,11 @@ def handle_search_filesystem(query_params, config):
     seen = set()
     direct = os.path.normpath(os.path.join(base, raw))
     if by_path:
-        if os.path.isdir(direct) and _is_within_roots(os.path.realpath(direct), roots):
+        if (
+            direct.startswith(base.rstrip(os.sep) + os.sep)
+            and os.path.isdir(direct)
+            and _is_within_roots(os.path.realpath(direct), roots)
+        ):
             results.append(direct)
             seen.add(direct)
     for item in found:

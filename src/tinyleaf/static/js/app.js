@@ -2303,6 +2303,10 @@ function showRemoveProjectModal(name) {
 // Per-container state: { path, dirs, roots, showHidden, query, searchSeq }.
 const dirBrowsers = {};
 
+function readDirHiddenPref() {
+  try { return localStorage.getItem("tinyleaf-dir-hidden") === "1"; } catch (_) { return false; }
+}
+
 function getDirBrowserPath(containerId) {
   return dirBrowsers[containerId]?.path || "";
 }
@@ -2314,7 +2318,7 @@ function joinDirPath(base, name) {
 async function loadDirBrowser(containerId, startPath, onPick) {
   const st = dirBrowsers[containerId] = {
     path: "", dirs: [], roots: [], query: "", searchSeq: 0, onPick,
-    showHidden: localStorage.getItem("tinyleaf-dir-hidden") === "1",
+    showHidden: readDirHiddenPref(),
   };
   const c = document.getElementById(containerId);
   c.innerHTML = `
@@ -2337,7 +2341,7 @@ async function loadDirBrowser(containerId, startPath, onPick) {
   c.querySelector(".dir-home").onclick = () => navigateDir(containerId, "~");
   c.querySelector(".dir-hidden-toggle input").onchange = (e) => {
     st.showHidden = e.target.checked;
-    localStorage.setItem("tinyleaf-dir-hidden", st.showHidden ? "1" : "0");
+    try { localStorage.setItem("tinyleaf-dir-hidden", st.showHidden ? "1" : "0"); } catch (_) { /* storage blocked */ }
     navigateDir(containerId, st.path);
   };
   const search = c.querySelector(".dir-search");
@@ -2375,9 +2379,11 @@ async function navigateDir(containerId, path) {
   if (!st || !path) return;
   const c = document.getElementById(containerId);
   setDirError(containerId, "");
+  const navSeq = st.navSeq = (st.navSeq || 0) + 1;
   try {
     const q = `path=${encodeURIComponent(path)}&show_hidden=${st.showHidden ? 1 : 0}`;
     const data = await api("GET", `/api/fs/browse?${q}`);
+    if (navSeq !== st.navSeq) return; // a newer navigation superseded this one
     st.path = data.path;
     st.dirs = data.dirs;
     st.roots = data.roots || [];
@@ -2393,6 +2399,7 @@ async function navigateDir(containerId, path) {
     const nameInput = document.getElementById("inp-folder-name");
     if (nameInput) nameInput.value = st.path.replace(/\/+$/, "").split("/").pop() || "";
   } catch (err) {
+    if (navSeq !== st.navSeq) return;
     setDirError(containerId, err.message);
     const input = c.querySelector(".dir-path-input");
     if (input) input.value = st.path;

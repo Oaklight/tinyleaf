@@ -386,3 +386,53 @@ class TestSearchFilesystem:
             str(root / "a" / "paper-draft"),
             str(root / "b" / "deep" / "Paper"),
         ]
+
+    @pytest.mark.parametrize("backend", ["fd", "find", "python"])
+    def test_option_like_query_is_a_pattern(self, tmp_path, monkeypatch, backend):
+        import shutil as _sh
+
+        if backend != "python" and not _sh.which(backend):
+            pytest.skip(f"{backend} not installed")
+        real = _sh.which
+        monkeypatch.setattr(handlers.shutil, "which", lambda n: real(n) if n == backend else None)
+        root = self._tree(tmp_path)
+        victim = root / "victim.d"
+        victim.mkdir()
+        for q in ("--exec=rmdir", "-x", "--version", "-h"):
+            result = handlers.handle_search_filesystem(
+                {"path": [str(root)], "q": [q]}, {"browse_roots": [str(root)]}
+            )
+            assert result["results"] == []
+        assert victim.is_dir()
+
+    @pytest.mark.parametrize("backend", ["fd", "find", "python"])
+    def test_noise_dir_listed_but_not_entered(self, tmp_path, monkeypatch, backend):
+        import shutil as _sh
+
+        if backend != "python" and not _sh.which(backend):
+            pytest.skip(f"{backend} not installed")
+        real = _sh.which
+        monkeypatch.setattr(handlers.shutil, "which", lambda n: real(n) if n == backend else None)
+        root = self._tree(tmp_path)
+        (root / "node_modules" / "paper-lib").mkdir(parents=True)
+        cfg = {"browse_roots": [str(root)]}
+        listed = handlers.handle_search_filesystem(
+            {"path": [str(root)], "q": ["node_modules"]}, cfg
+        )
+        assert listed["results"] == [str(root / "node_modules")]
+        inner = handlers.handle_search_filesystem({"path": [str(root)], "q": ["paper-lib"]}, cfg)
+        assert inner["results"] == []
+
+    def test_direct_hit_never_returns_base_or_escapes_it(self, tmp_path):
+        root = self._tree(tmp_path)
+        cfg = {"browse_roots": [str(tmp_path)]}
+        for q in ("a/..", "a/../../root"):
+            result = handlers.handle_search_filesystem({"path": [str(root)], "q": [q]}, cfg)
+            assert str(root) not in result["results"]
+
+    def test_double_slash_query_matches(self, tmp_path):
+        root = self._tree(tmp_path)
+        result = handlers.handle_search_filesystem(
+            {"path": [str(root)], "q": ["a//paper"]}, {"browse_roots": [str(root)]}
+        )
+        assert result["results"] == [str(root / "a" / "paper-draft")]
