@@ -625,6 +625,13 @@ def api_browse_filesystem(request):
     return handle_browse_filesystem(request.query_params, _config)
 
 
+@app.get("/api/fs/search")
+def api_search_filesystem(request):
+    from tinyleaf.handlers import handle_search_filesystem
+
+    return handle_search_filesystem(request.query_params, _config)
+
+
 # ── Project-scoped API routes ──
 
 

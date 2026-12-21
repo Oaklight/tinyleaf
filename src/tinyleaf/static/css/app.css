@@ -1166,11 +1166,18 @@ tr.diff-row-ctx .diff-code { color: var(--text); }
 
 /* ── Directory Browser ── */
 .dir-browser { margin-bottom: 14px; }
-.dir-browser .dir-path {
-  font-family: var(--mono); font-size: 12px; color: var(--text-dim);
-  padding: 6px 10px; background: var(--bg); border: 1px solid var(--border);
-  border-radius: var(--radius) var(--radius) 0 0; word-break: break-all;
+.dir-browser .dir-toolbar { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.dir-browser .dir-path-input { flex: 1; min-width: 0; margin: 0; font-family: var(--mono); font-size: 12px; }
+.dir-browser .dir-hidden-toggle { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--text-dim); white-space: nowrap; cursor: pointer; }
+.dir-browser .dir-hidden-toggle input { margin: 0; width: auto; }
+.dir-browser .dir-crumbs {
+  display: flex; align-items: center; gap: 2px; overflow-x: auto; white-space: nowrap;
+  padding: 4px 6px; background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius) var(--radius) 0 0; font-family: var(--mono); font-size: 12px; color: var(--text-dim);
 }
+.dir-browser .dir-crumb { background: none; border: none; padding: 1px 4px; font: inherit; color: inherit; cursor: pointer; border-radius: 3px; }
+.dir-browser .dir-crumb:hover { background: var(--bg-hover); color: var(--text); }
+.dir-browser .dir-search { width: 100%; margin: 0; border-radius: 0; border-top: none; font-size: 12px; box-sizing: border-box; }
 .dir-browser .dir-list {
   max-height: 240px; overflow-y: auto;
   border: 1px solid var(--border); border-top: none;
@@ -1184,7 +1191,16 @@ tr.diff-row-ctx .diff-code { color: var(--text); }
 .dir-browser .dir-item:last-child { border-bottom: none; }
 .dir-browser .dir-item:hover { background: var(--bg-hover); }
 .dir-browser .dir-item svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; flex-shrink: 0; }
+.dir-browser .dir-item .dir-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dir-browser .dir-item.parent-dir { font-weight: 600; color: var(--text-dim); }
+.dir-browser .dir-error { color: var(--red); font-size: 12px; padding: 4px 8px; border: 1px solid var(--border); border-top: none; }
+.dir-browser .dir-error[hidden] { display: none; }
+.dir-browser .dir-item .dir-name { flex: 1; min-width: 0; }
+.dir-browser .dir-item .dir-pick { margin-left: auto; font-size: 11px; padding: 2px 8px; visibility: hidden; flex-shrink: 0; }
+.dir-browser .dir-item:hover .dir-pick, .dir-browser .dir-item:focus-within .dir-pick { visibility: visible; }
+@media (hover: none) { .dir-browser .dir-item .dir-pick { visibility: visible; } }
+.dir-browser .dir-item.dir-note { cursor: default; color: var(--text-dim); }
+.dir-browser .dir-item.dir-note:hover { background: none; }
 
 /* ── Editor View ── */
 #editor-view {
