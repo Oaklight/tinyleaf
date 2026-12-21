@@ -280,3 +280,109 @@ class TestDependencyErrors:
 
         assert excinfo.value.status_code == 422
         assert excinfo.value.code == "processing_failed"
+
+
+class TestSearchFilesystem:
+    def _tree(self, tmp_path):
+        root = tmp_path / "root"
+        (root / "a" / "paper-draft").mkdir(parents=True)
+        (root / "b" / "deep" / "Paper").mkdir(parents=True)
+        (root / ".hidden" / "paper").mkdir(parents=True)
+        (root / "notes.txt").write_text("x")
+        return root
+
+    def test_finds_nested_matches_case_insensitive(self, tmp_path):
+        root = self._tree(tmp_path)
+        result = handlers.handle_search_filesystem(
+            {"path": [str(root)], "q": ["PAPER"]}, {"browse_roots": [str(root)]}
+        )
+        assert result["results"] == [
+            str(root / "a" / "paper-draft"),
+            str(root / "b" / "deep" / "Paper"),
+        ]
+        assert result["truncated"] is False
+
+    def test_hidden_only_when_requested(self, tmp_path):
+        root = self._tree(tmp_path)
+        result = handlers.handle_search_filesystem(
+            {"path": [str(root)], "q": ["paper"], "show_hidden": ["1"]},
+            {"browse_roots": [str(root)]},
+        )
+        assert str(root / ".hidden" / "paper") in result["results"]
+
+    def test_empty_query_returns_nothing(self, tmp_path):
+        root = self._tree(tmp_path)
+        result = handlers.handle_search_filesystem(
+            {"path": [str(root)], "q": [" "]}, {"browse_roots": [str(root)]}
+        )
+        assert result["results"] == []
+
+    def test_outside_root_rejected(self, tmp_path):
+        root = tmp_path / "root"
+        root.mkdir()
+        outside = tmp_path / "outside"
+        outside.mkdir()
+        with pytest.raises(HTTPException) as excinfo:
+            handlers.handle_search_filesystem(
+                {"path": [str(outside)], "q": ["x"]}, {"browse_roots": [str(root)]}
+            )
+        assert excinfo.value.status_code == 403
+
+    def test_symlinks_not_followed(self, tmp_path):
+        root = self._tree(tmp_path)
+        outside = tmp_path / "outside"
+        (outside / "paper-secret").mkdir(parents=True)
+        (root / "link").symlink_to(outside, target_is_directory=True)
+        result = handlers.handle_search_filesystem(
+            {"path": [str(root)], "q": ["secret"]}, {"browse_roots": [str(root)]}
+        )
+        assert result["results"] == []
+
+    def test_path_like_query_matches_relative_path(self, tmp_path):
+        root = self._tree(tmp_path)
+        result = handlers.handle_search_filesystem(
+            {"path": [str(root)], "q": ["a/paper"]}, {"browse_roots": [str(root)]}
+        )
+        assert result["results"] == [str(root / "a" / "paper-draft")]
+
+    def test_skips_noise_directories(self, tmp_path):
+        root = self._tree(tmp_path)
+        (root / "node_modules" / "paper-lib").mkdir(parents=True)
+        result = handlers.handle_search_filesystem(
+            {"path": [str(root)], "q": ["paper-lib"]}, {"browse_roots": [str(root)]}
+        )
+        # The noise directory itself can match, but is not descended into.
+        assert str(root / "node_modules" / "paper-lib") not in result["results"]
+
+    def test_refuses_filesystem_root(self):
+        with pytest.raises(HTTPException) as excinfo:
+            handlers.handle_search_filesystem({"path": ["/"], "q": ["x"]}, {"browse_roots": ["/"]})
+        assert excinfo.value.status_code == 400
+
+    def test_depth_is_capped(self, tmp_path):
+        root = tmp_path / "root"
+        deep = root
+        for i in range(handlers.SEARCH_MAX_DEPTH + 1):
+            deep = deep / f"d{i}"
+        (deep / "needle").mkdir(parents=True)
+        result = handlers.handle_search_filesystem(
+            {"path": [str(root)], "q": ["needle"]}, {"browse_roots": [str(root)]}
+        )
+        assert result["results"] == []
+
+    @pytest.mark.parametrize("backend", ["fd", "find", "python"])
+    def test_backends_agree(self, tmp_path, monkeypatch, backend):
+        import shutil as _sh
+
+        if backend != "python" and not _sh.which(backend):
+            pytest.skip(f"{backend} not installed")
+        real = _sh.which
+        monkeypatch.setattr(handlers.shutil, "which", lambda n: real(n) if n == backend else None)
+        root = self._tree(tmp_path)
+        result = handlers.handle_search_filesystem(
+            {"path": [str(root)], "q": ["paper"]}, {"browse_roots": [str(root)]}
+        )
+        assert result["results"] == [
+            str(root / "a" / "paper-draft"),
+            str(root / "b" / "deep" / "Paper"),
+        ]

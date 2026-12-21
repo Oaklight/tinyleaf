@@ -9,6 +9,7 @@ import io
 import json
 import os
 import re
+import shutil
 import stat
 import subprocess
 import tempfile
@@ -394,29 +395,248 @@ def _is_within_roots(path, roots):
     return False
 
 
-def handle_browse_filesystem(query_params, config):
-    roots = config.get("browse_roots") or [os.path.expanduser("~")]
-    path = query_params.get("path", [roots[0]])[0]
-    path = os.path.expanduser(path)
+def _truthy(query_params, key):
+    return query_params.get(key, [""])[0].lower() in ("1", "true", "yes")
 
+
+def _resolve_browse_path(query_params, roots):
+    path = os.path.expanduser(query_params.get("path", [roots[0]])[0])
     if not _is_within_roots(os.path.realpath(path), roots):
         abort(403, "Path is outside the allowed browse roots")
-
     if not os.path.isdir(path):
         abort(400, f"Not a directory: {path}")
+    return path
+
+
+def handle_browse_filesystem(query_params, config):
+    roots = config.get("browse_roots") or [os.path.expanduser("~")]
+    path = _resolve_browse_path(query_params, roots)
+    show_hidden = _truthy(query_params, "show_hidden")
 
     entries = []
     try:
-        for item in sorted(os.listdir(path)):
-            if item.startswith("."):
+        for item in sorted(os.listdir(path), key=str.lower):
+            if item.startswith(".") and not show_hidden:
                 continue
-            full = os.path.join(path, item)
-            if os.path.isdir(full):
+            if os.path.isdir(os.path.join(path, item)):
                 entries.append(item)
     except PermissionError:
         abort(403, "Permission denied")
 
-    return {"path": path, "dirs": entries}
+    return {
+        "path": path,
+        "dirs": entries,
+        "roots": [os.path.realpath(os.path.expanduser(r)) for r in roots],
+    }
+
+
+SEARCH_MAX_RESULTS = 100
+SEARCH_MAX_VISITED = 20000
+SEARCH_MAX_DEPTH = 5
+SEARCH_TIME_BUDGET = 2.0
+# Directories that are large and never hold a project the user is looking for.
+SEARCH_SKIP_DIRS = (
+    "node_modules",
+    "__pycache__",
+    "site-packages",
+    ".git",
+    ".cache",
+    ".npm",
+    ".cargo",
+    ".rustup",
+    ".conda",
+    ".venv",
+    "venv",
+    ".tox",
+    "target",
+    "Library",
+    "snap",
+    ".local",
+    ".mozilla",
+    ".config",
+)
+
+
+def _run_search_command(cmd, cwd):
+    """Run a search binary, streaming stdout; stop at the result or time cap.
+
+    Returns ``(lines, truncated)``. The process is killed when the cap or the
+    time budget is hit, so a slow or huge tree cannot keep it running.
+    """
+    try:
+        proc = subprocess.Popen(
+            cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True
+        )
+    except OSError:
+        return None, False
+    stdout = proc.stdout
+    assert stdout is not None
+    timed_out = threading.Event()
+
+    def expire():
+        timed_out.set()
+        proc.kill()
+
+    timer = threading.Timer(SEARCH_TIME_BUDGET, expire)
+    timer.start()
+    lines = []
+    capped = False
+    try:
+        for line in stdout:
+            line = line.rstrip("\n")
+            if line:
+                lines.append(line)
+            if len(lines) >= SEARCH_MAX_RESULTS * 4:
+                capped = True
+                break
+    finally:
+        timer.cancel()
+        proc.kill()
+        stdout.close()
+        proc.wait()
+    return lines, capped or timed_out.is_set()
+
+
+def _search_with_fd(binary, base, needle, show_hidden):
+    cmd = [
+        binary,
+        "--type",
+        "d",
+        "--max-depth",
+        str(SEARCH_MAX_DEPTH),
+        "--no-ignore",
+        "--fixed-strings",
+        "--ignore-case",
+        "--color",
+        "never",
+        "--absolute-path",
+    ]
+    if show_hidden:
+        cmd.append("--hidden")
+    for name in SEARCH_SKIP_DIRS:
+        cmd += ["--exclude", name]
+    cmd += [needle, "."]
+    return _run_search_command(cmd, base)
+
+
+def _search_with_find(binary, base, needle, show_hidden):
+    def glob_escape(text):
+        return re.sub(r"([\\*?\[])", r"\\\1", text)
+
+    prune = [n for n in SEARCH_SKIP_DIRS]
+    if not show_hidden:
+        prune.append(".*")
+    cmd = [binary, base, "-mindepth", "1", "-maxdepth", str(SEARCH_MAX_DEPTH), "("]
+    for i, name in enumerate(prune):
+        if i:
+            cmd.append("-o")
+        cmd += ["-name", name]
+    cmd += [")", "-prune", "-o", "-type", "d", "-iname", f"*{glob_escape(needle)}*", "-print"]
+    return _run_search_command(cmd, base)
+
+
+def _search_with_python(base, needle, show_hidden):
+    results = []
+    visited = 0
+    truncated = False
+    deadline = time.monotonic() + SEARCH_TIME_BUDGET
+    level = [base]
+    depth = 0
+    while level and depth < SEARCH_MAX_DEPTH and not truncated:
+        nxt = []
+        for current in level:
+            try:
+                entries = sorted(os.scandir(current), key=lambda e: e.name.lower())
+            except OSError:
+                continue
+            for entry in entries:
+                name = entry.name
+                if name.startswith(".") and not show_hidden:
+                    continue
+                try:
+                    if entry.is_symlink() or not entry.is_dir():
+                        continue
+                except OSError:
+                    continue
+                visited += 1
+                if needle in name.lower():
+                    results.append(entry.path)
+                if (
+                    len(results) >= SEARCH_MAX_RESULTS * 4
+                    or visited >= SEARCH_MAX_VISITED
+                    or time.monotonic() > deadline
+                ):
+                    return results, True
+                if name not in SEARCH_SKIP_DIRS:
+                    nxt.append(entry.path)
+        level = nxt
+        depth += 1
+    return results, truncated
+
+
+def handle_search_filesystem(query_params, config):
+    """Find directories under ``path`` matching ``q`` (case-insensitive).
+
+    A query without ``/`` matches the directory name. A query with ``/``
+    matches the path relative to ``path`` (``projects/krino`` finds
+    ``<path>/projects/krino-paper``); if it also names an existing directory
+    directly, that directory is listed first.
+
+    The scan is always bounded: at most ``SEARCH_MAX_DEPTH`` levels below
+    ``path``, never from the filesystem root, with noise directories skipped
+    and a hard time and result cap. ``fd`` or ``find`` does the walk when
+    installed; otherwise a bounded Python walk does. Symlinks are not followed,
+    which also keeps results inside the allowed roots.
+    """
+    roots = config.get("browse_roots") or [os.path.expanduser("~")]
+    base = _resolve_browse_path(query_params, roots)
+    if os.path.realpath(base) == os.path.abspath(os.sep):
+        abort(400, "Search from a narrower folder than the filesystem root")
+    raw = query_params.get("q", [""])[0].strip().strip("/")
+    query = raw.lower()
+    if not query:
+        return {"path": base, "results": [], "truncated": False}
+    show_hidden = _truthy(query_params, "show_hidden")
+    by_path = "/" in query
+    # The binaries match one directory name; a path query is narrowed after.
+    needle = query.rsplit("/", 1)[-1]
+
+    found = None
+    truncated = False
+    fd_bin = shutil.which("fd") or shutil.which("fdfind")
+    find_bin = shutil.which("find")
+    if fd_bin:
+        found, truncated = _search_with_fd(fd_bin, base, needle, show_hidden)
+    if found is None and find_bin:
+        found, truncated = _search_with_find(find_bin, base, needle, show_hidden)
+    if found is None:
+        found, truncated = _search_with_python(base, needle, show_hidden)
+
+    results = []
+    seen = set()
+    direct = os.path.normpath(os.path.join(base, raw))
+    if by_path:
+        if os.path.isdir(direct) and _is_within_roots(os.path.realpath(direct), roots):
+            results.append(direct)
+            seen.add(direct)
+    for item in found:
+        full = os.path.normpath(os.path.join(base, item))
+        if full in seen or full == base:
+            continue
+        rel = os.path.relpath(full, base).lower()
+        if by_path and query not in rel:
+            continue
+        seen.add(full)
+        results.append(full)
+    # The direct hit (if any) stays first; the rest go shallow then alphabetical.
+    lead = results[:1] if by_path and results and results[0] == direct else []
+    rest = sorted(results[len(lead) :], key=lambda p: (p.count(os.sep), p.lower()))
+    results = lead + rest
+    return {
+        "path": base,
+        "results": results[:SEARCH_MAX_RESULTS],
+        "truncated": truncated or len(results) > SEARCH_MAX_RESULTS,
+    }
 
 
 # ── Vendor ──

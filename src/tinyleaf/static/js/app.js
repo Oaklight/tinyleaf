@@ -63,6 +63,16 @@ const I18N = {
     open_folder: "Open Folder",
     open_folder_title: "Open Folder",
     select_this_folder: "Select This Folder",
+    open_as_project: "Open",
+    dir_up: "Parent folder",
+    dir_home: "Home folder",
+    dir_path_placeholder: "Type a path and press Enter",
+    dir_show_hidden: "Hidden",
+    dir_search_placeholder: "Search folders here and below...",
+    dir_searching: "Searching...",
+    dir_no_match: "No matching folders",
+    dir_results_truncated: "Results truncated; refine the search",
+    dir_empty: "(no subfolders)",
     rename_project: "Rename",
     rename_project_title: "Rename Project",
     remove_project: "Remove Project",
@@ -374,6 +384,16 @@ const I18N = {
     open_folder: "打开文件夹",
     open_folder_title: "打开文件夹",
     select_this_folder: "选择此文件夹",
+    open_as_project: "打开",
+    dir_up: "上一级",
+    dir_home: "主目录",
+    dir_path_placeholder: "输入路径后按回车跳转",
+    dir_show_hidden: "隐藏文件夹",
+    dir_search_placeholder: "搜索当前及子目录下的文件夹...",
+    dir_searching: "搜索中...",
+    dir_no_match: "没有匹配的文件夹",
+    dir_results_truncated: "结果已截断，请缩小搜索范围",
+    dir_empty: "（无子文件夹）",
     rename_project: "重命名",
     rename_project_title: "重命名项目",
     remove_project: "移除项目",
@@ -2201,7 +2221,7 @@ function showCreateProjectModal() {
       { label: t("cancel"), action: closeModal },
       { label: t("create"), primary: true, action: async () => {
         const name = document.getElementById("inp-project-name").value.trim();
-        const parentPath = document.querySelector("#create-dir-browser .dir-path")?.textContent || "";
+        const parentPath = getDirBrowserPath("create-dir-browser");
         if (!name || !parentPath) return;
         const fullPath = parentPath === "/" ? "/" + name : parentPath + "/" + name;
         await api("POST", "/api/projects", { name, path: fullPath });
@@ -2213,29 +2233,29 @@ function showCreateProjectModal() {
   setTimeout(() => document.getElementById("inp-project-name")?.focus(), 50);
 }
 
+async function openFolderAsProject(path, name) {
+  if (!path) return;
+  try {
+    await api("POST", "/api/projects/register", { path, name: name || path.replace(/\/+$/, "").split("/").pop() });
+    closeModal();
+    showProjectList();
+  } catch (err) {
+    setDirError("open-dir-browser", err.message);
+    setStatus(`Error: ${err.message}`, "error");
+  }
+}
+
 function showOpenFolderModal() {
   showModal(t("open_folder_title"),
     `<div class="dir-browser" id="open-dir-browser"></div>`
     + `<label style="font-size:12px;color:var(--text-dim);margin-bottom:4px;display:block">${t("project_name")}</label>`
-    + `<input type="text" id="inp-folder-name" style="margin-bottom:0" readonly>`,
+    + `<input type="text" id="inp-folder-name" style="margin-bottom:0">`,
     [
       { label: t("cancel"), action: closeModal },
-      { label: t("select_this_folder"), primary: true, action: async () => {
-        const path = document.querySelector("#open-dir-browser .dir-path")?.textContent || "";
-        if (!path) return;
-        const name = document.getElementById("inp-folder-name").value.trim();
-        const body = { path };
-        if (name) body.name = name;
-        try {
-          await api("POST", "/api/projects/register", body);
-          closeModal();
-          showProjectList();
-        } catch (err) {
-          setStatus(`Error: ${err.message}`, "error");
-        }
-      }},
+      { label: t("select_this_folder"), primary: true, action: () =>
+        openFolderAsProject(getDirBrowserPath("open-dir-browser"), document.getElementById("inp-folder-name").value.trim()) },
     ]);
-  loadDirBrowser("open-dir-browser");
+  loadDirBrowser("open-dir-browser", undefined, (full) => openFolderAsProject(full));
 }
 
 function showRenameProjectModal(name) {
@@ -2280,60 +2300,216 @@ function showRemoveProjectModal(name) {
 }
 
 // ── Directory Browser ──
-async function loadDirBrowser(containerId, startPath) {
-  const container = document.getElementById(containerId);
-  const path = startPath || "~";
-  const data = await api("GET", `/api/fs/browse?path=${encodeURIComponent(path)}`);
-  renderDirBrowser(containerId, data.path, data.dirs);
+// Per-container state: { path, dirs, roots, showHidden, query, searchSeq }.
+const dirBrowsers = {};
+
+function getDirBrowserPath(containerId) {
+  return dirBrowsers[containerId]?.path || "";
 }
 
-function renderDirBrowser(containerId, currentPath, dirs) {
-  const container = document.getElementById(containerId);
-  container.innerHTML = `<div class="dir-path">${escapeHtml(currentPath)}</div><div class="dir-list"></div>`;
-  const list = container.querySelector(".dir-list");
+function joinDirPath(base, name) {
+  return base === "/" ? "/" + name : base.replace(/\/+$/, "") + "/" + name;
+}
 
-  // Auto-fill project name from path basename (Open Folder modal only)
-  const nameInput = document.getElementById("inp-folder-name");
-  if (nameInput) {
-    const basename = currentPath.replace(/\/+$/, "").split("/").pop() || "";
-    nameInput.value = basename;
-  }
+async function loadDirBrowser(containerId, startPath, onPick) {
+  const st = dirBrowsers[containerId] = {
+    path: "", dirs: [], roots: [], query: "", searchSeq: 0, onPick,
+    showHidden: localStorage.getItem("tinyleaf-dir-hidden") === "1",
+  };
+  const c = document.getElementById(containerId);
+  c.innerHTML = `
+    <div class="dir-toolbar">
+      <button class="icon-btn dir-up" title="${escapeHtml(t("dir_up"))}"><svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg></button>
+      <button class="icon-btn dir-home" title="${escapeHtml(t("dir_home"))}"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></button>
+      <input type="text" class="dir-path-input" spellcheck="false" placeholder="${escapeHtml(t("dir_path_placeholder"))}">
+      <label class="dir-hidden-toggle"><input type="checkbox" ${st.showHidden ? "checked" : ""}> ${escapeHtml(t("dir_show_hidden"))}</label>
+    </div>
+    <div class="dir-crumbs"></div>
+    <input type="text" class="dir-search" spellcheck="false" placeholder="${escapeHtml(t("dir_search_placeholder"))}">
+    <div class="dir-error" hidden></div>
+    <div class="dir-list"></div>`;
+  const pathInput = c.querySelector(".dir-path-input");
+  pathInput.onkeydown = (e) => {
+    if (e.key === "Enter") { e.preventDefault(); navigateDir(containerId, pathInput.value.trim()); }
+    else if (e.key === "Escape") { e.stopPropagation(); pathInput.value = st.path; }
+  };
+  c.querySelector(".dir-up").onclick = () => navigateDir(containerId, dirParent(st.path));
+  c.querySelector(".dir-home").onclick = () => navigateDir(containerId, "~");
+  c.querySelector(".dir-hidden-toggle input").onchange = (e) => {
+    st.showHidden = e.target.checked;
+    localStorage.setItem("tinyleaf-dir-hidden", st.showHidden ? "1" : "0");
+    navigateDir(containerId, st.path);
+  };
+  const search = c.querySelector(".dir-search");
+  let timer = null;
+  search.oninput = () => {
+    st.query = search.value.trim();
+    clearTimeout(timer);
+    timer = setTimeout(() => runDirSearch(containerId), 250);
+    renderDirList(containerId);
+  };
+  search.onkeydown = (e) => {
+    if (e.key === "Escape" && search.value) { e.stopPropagation(); search.value = ""; search.oninput(); }
+    else if (e.key === "Enter") {
+      e.preventDefault();
+      const first = c.querySelector(".dir-list .dir-item:not(.parent-dir):not(.dir-note)");
+      if (first) first.click();
+    }
+  };
+  await navigateDir(containerId, startPath || "~");
+}
 
-  // Parent directory entry
-  const parentPath = currentPath.replace(/\/[^/]+\/?$/, "") || "/";
-  if (currentPath !== "/") {
-    const parentItem = document.createElement("div");
-    parentItem.className = "dir-item parent-dir";
-    parentItem.innerHTML = `<svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg> ..`;
-    parentItem.onclick = () => navigateDir(containerId, parentPath);
-    list.appendChild(parentItem);
-  }
+function setDirError(containerId, msg) {
+  const el = document.getElementById(containerId)?.querySelector(".dir-error");
+  if (!el) return;
+  el.textContent = msg || "";
+  el.hidden = !msg;
+}
 
-  for (const d of dirs) {
-    const item = document.createElement("div");
-    item.className = "dir-item";
-    item.innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg>${escapeHtml(d)}`;
-    const fullPath = currentPath === "/" ? "/" + d : currentPath + "/" + d;
-    item.onclick = () => navigateDir(containerId, fullPath);
-    list.appendChild(item);
-  }
-
-  if (dirs.length === 0 && currentPath === "/") {
-    const empty = document.createElement("div");
-    empty.className = "dir-item";
-    empty.style.color = "var(--text-dim)";
-    empty.textContent = "(empty)";
-    list.appendChild(empty);
-  }
+function dirParent(path) {
+  return path.replace(/\/[^/]+\/?$/, "") || "/";
 }
 
 async function navigateDir(containerId, path) {
+  const st = dirBrowsers[containerId];
+  if (!st || !path) return;
+  const c = document.getElementById(containerId);
+  setDirError(containerId, "");
   try {
-    const data = await api("GET", `/api/fs/browse?path=${encodeURIComponent(path)}`);
-    renderDirBrowser(containerId, data.path, data.dirs);
+    const q = `path=${encodeURIComponent(path)}&show_hidden=${st.showHidden ? 1 : 0}`;
+    const data = await api("GET", `/api/fs/browse?${q}`);
+    st.path = data.path;
+    st.dirs = data.dirs;
+    st.roots = data.roots || [];
+    st.query = "";
+    st.searchSeq++;
+    st.results = null;
+    const search = c.querySelector(".dir-search");
+    if (search) search.value = "";
+    c.querySelector(".dir-path-input").value = st.path;
+    renderDirCrumbs(containerId);
+    renderDirList(containerId);
+    // Auto-fill project name from path basename (Open Folder modal only)
+    const nameInput = document.getElementById("inp-folder-name");
+    if (nameInput) nameInput.value = st.path.replace(/\/+$/, "").split("/").pop() || "";
   } catch (err) {
+    setDirError(containerId, err.message);
+    const input = c.querySelector(".dir-path-input");
+    if (input) input.value = st.path;
+  }
+}
+
+function renderDirCrumbs(containerId) {
+  const st = dirBrowsers[containerId];
+  const box = document.getElementById(containerId).querySelector(".dir-crumbs");
+  box.innerHTML = "";
+  const parts = st.path.split("/").filter(Boolean);
+  const addCrumb = (label, target) => {
+    const b = document.createElement("button");
+    b.className = "dir-crumb";
+    b.textContent = label;
+    b.onclick = () => navigateDir(containerId, target);
+    box.appendChild(b);
+  };
+  addCrumb("/", "/");
+  let acc = "";
+  for (const part of parts) {
+    acc += "/" + part;
+    const sep = document.createElement("span");
+    sep.textContent = "›";
+    box.appendChild(sep);
+    addCrumb(part, acc);
+  }
+  box.scrollLeft = box.scrollWidth;
+}
+
+async function runDirSearch(containerId) {
+  const st = dirBrowsers[containerId];
+  if (!st) return;
+  const seq = ++st.searchSeq;
+  if (!st.query) { st.results = null; renderDirList(containerId); return; }
+  st.results = { loading: true, items: [], truncated: false };
+  renderDirList(containerId);
+  try {
+    const q = `path=${encodeURIComponent(st.path)}&q=${encodeURIComponent(st.query)}&show_hidden=${st.showHidden ? 1 : 0}`;
+    const data = await api("GET", `/api/fs/search?${q}`);
+    if (seq !== st.searchSeq) return; // a newer query or navigation superseded this one
+    st.results = { loading: false, items: data.results, truncated: data.truncated };
+  } catch (err) {
+    if (seq !== st.searchSeq) return;
+    st.results = { loading: false, items: [], truncated: false };
     setStatus(`Error: ${err.message}`, "error");
   }
+  renderDirList(containerId);
+}
+
+function dirItem(containerId, label, svgInner, fullPath) {
+  const st = dirBrowsers[containerId];
+  const item = document.createElement("div");
+  item.className = "dir-item" + (fullPath ? "" : " parent-dir");
+  item.innerHTML = `<svg viewBox="0 0 24 24">${svgInner}</svg><span class="dir-name"></span>`;
+  const nameEl = item.querySelector(".dir-name");
+  nameEl.textContent = label;
+  const target = fullPath || dirParent(st.path);
+  item.title = target;
+  item.onclick = () => navigateDir(containerId, target);
+  if (fullPath && st.onPick) {
+    const btn = document.createElement("button");
+    btn.className = "sm dir-pick";
+    btn.textContent = t("open_as_project");
+    btn.onclick = (e) => { e.stopPropagation(); st.onPick(fullPath); };
+    item.appendChild(btn);
+  }
+  return item;
+}
+
+const DIR_ICON_FOLDER = '<path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/>';
+
+function renderDirList(containerId) {
+  const st = dirBrowsers[containerId];
+  const list = document.getElementById(containerId).querySelector(".dir-list");
+  list.innerHTML = "";
+  const note = (text) => {
+    const n = document.createElement("div");
+    n.className = "dir-item dir-note";
+    n.textContent = text;
+    list.appendChild(n);
+  };
+
+  if (st.query) {
+    // Instant filter of the current directory, then deep matches below it.
+    const q = st.query.toLowerCase();
+    const shown = new Set();
+    for (const d of st.dirs) {
+      if (q.includes("/") || !d.toLowerCase().includes(q)) continue;
+      const full = joinDirPath(st.path, d);
+      shown.add(full);
+      list.appendChild(dirItem(containerId, d, DIR_ICON_FOLDER, full));
+    }
+    const res = st.results;
+    if (res && !res.loading) {
+      const prefix = st.path.replace(/\/+$/, "") + "/";
+      for (const full of res.items) {
+        if (shown.has(full)) continue;
+        const rel = full.startsWith(prefix) ? full.slice(prefix.length) : full;
+        list.appendChild(dirItem(containerId, rel, DIR_ICON_FOLDER, full));
+        shown.add(full);
+      }
+    }
+    if (res?.loading) note(t("dir_searching"));
+    else if (!shown.size) note(t("dir_no_match"));
+    else if (res?.truncated) note(t("dir_results_truncated"));
+    return;
+  }
+
+  if (st.path !== "/") {
+    list.appendChild(dirItem(containerId, "..", '<polyline points="15 18 9 12 15 6"/>', null));
+  }
+  for (const d of st.dirs) {
+    const full = joinDirPath(st.path, d);
+    list.appendChild(dirItem(containerId, d, DIR_ICON_FOLDER, full));
+  }
+  if (!st.dirs.length) note(t("dir_empty"));
 }
 
 // ══════════════════════════════════════════
