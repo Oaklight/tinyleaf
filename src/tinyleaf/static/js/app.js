@@ -1996,17 +1996,57 @@ function confirmDelete(node) {
   ]);
 }
 
-function downloadFile(filePath) {
-  const url = `/api/projects/${enc(S.projectName)}/files/${enc(filePath)}`;
-  // Read and download via blob
-  fetch(url).then(r => r.json()).then(data => {
-    const blob = new Blob([data.content], { type: "text/plain;charset=utf-8" });
+async function downloadFile(filePath) {
+  const binaryExtensions = new Set([
+    ".pdf", ".png", ".jpg", ".jpeg",
+    ".gif", ".svg", ".webp", ".bmp", ".ico"
+  ]);
+
+  const fileName = filePath.split("/").pop();
+  const ext = fileName.includes(".")
+    ? `.${fileName.split(".").pop().toLowerCase()}`
+    : "";
+
+  try {
+    let blob;
+
+    if (binaryExtensions.has(ext)) {
+      const url = `/api/projects/${enc(S.projectName)}/output/${enc(filePath)}`;
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      blob = await response.blob();
+    } else {
+      const url = `/api/projects/${enc(S.projectName)}/files/${enc(filePath)}`;
+      const response = await fetch(url);
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      blob = new Blob([data.content], {
+        type: "text/plain;charset=utf-8"
+      });
+    }
+
+    const objectUrl = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = filePath.split("/").pop();
+
+    a.href = objectUrl;
+    a.download = fileName;
+
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(a.href);
-  });
+    a.remove();
+
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  } catch (err) {
+    setStatus(`Download error: ${err.message}`, "error");
+  }
 }
 
 function showNewFileInDirModal(dirPath) {
