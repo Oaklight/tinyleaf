@@ -3,8 +3,10 @@ REGISTRY_MIRROR ?= docker.io
 VERSION := $(shell sed -n 's/^__version__ = "\(.*\)"/\1/p' src/tinyleaf/__init__.py)
 
 BUILD_ARGS = --build-arg REGISTRY_MIRROR=$(REGISTRY_MIRROR)
+VENDOR_BUILD_DIR := build/vendor
+VENDOR_BUNDLE_DIR := src/tinyleaf/static/vendor
 
-.PHONY: all install dev build-docker push-docker clean test help \
+.PHONY: all install dev build-docker push-docker clean test help bundle-vendor \
 	build-binary build-binary-musl clean-binary clean-binary-all
 
 all: install
@@ -27,6 +29,12 @@ clean:
 
 test:
 	PYTHONPATH=src python -m pytest tests/ -v
+
+# Download once at build time; releases serve these files without first-run downloads.
+bundle-vendor:
+	@mkdir -p $(VENDOR_BUILD_DIR) $(VENDOR_BUNDLE_DIR)
+	PYTHONPATH=src python -c 'from tinyleaf.vendor import download_vendor; download_vendor("$(VENDOR_BUILD_DIR)")'
+	cp -a $(VENDOR_BUILD_DIR)/. $(VENDOR_BUNDLE_DIR)/
 
 # ──────────────────────────────────────────────
 # Nuitka binary builds
@@ -82,12 +90,14 @@ NUITKA_FLAGS = \
 	--include-data-dir=src/tinyleaf/static/css=tinyleaf/static/css \
 	--include-data-dir=src/tinyleaf/static/js=tinyleaf/static/js \
 	--include-data-dir=src/tinyleaf/static/assets=tinyleaf/static/assets \
+	--include-data-dir=src/tinyleaf/static/vendor=tinyleaf/static/vendor \
+	--include-data-dir=src/tinyleaf/static/fonts=tinyleaf/static/fonts \
 	$(NUITKA_NOFOLLOW_FLAGS) \
 	--assume-yes-for-downloads \
 	$(NUITKA_EXTRA_FLAGS)
 
 # Build native binary (glibc on Linux, system libc on macOS)
-build-binary:
+build-binary: bundle-vendor
 	@echo "Building native binary: $(BINARY_NAME)..."
 	@printf 'from tinyleaf.cli import main\nmain()\n' > $(NUITKA_ENTRY)
 	python -m nuitka $(NUITKA_FLAGS) \
@@ -98,7 +108,7 @@ build-binary:
 	@echo "Binary build complete."
 
 # Build musl-linked binary via Alpine Docker container (Linux only)
-build-binary-musl:
+build-binary-musl: bundle-vendor
 	@echo "Building musl binary: $(BINARY_NAME_MUSL)..."
 	@mkdir -p $(BINARY_DIR)
 	docker run --rm \
@@ -126,6 +136,8 @@ build-binary-musl:
 				--include-data-dir=src/tinyleaf/static/css=tinyleaf/static/css \
 				--include-data-dir=src/tinyleaf/static/js=tinyleaf/static/js \
 				--include-data-dir=src/tinyleaf/static/assets=tinyleaf/static/assets \
+				--include-data-dir=src/tinyleaf/static/vendor=tinyleaf/static/vendor \
+				--include-data-dir=src/tinyleaf/static/fonts=tinyleaf/static/fonts \
 				$(NUITKA_NOFOLLOW_FLAGS) \
 				--assume-yes-for-downloads \
 				$(NUITKA_EXTRA_FLAGS) \

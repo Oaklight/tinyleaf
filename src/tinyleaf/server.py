@@ -11,6 +11,7 @@ import uuid
 from urllib.parse import urlsplit
 
 from tinyleaf import __version__
+from tinyleaf.limits import AuthThrottle
 from tinyleaf._vendor.httpserver import (
     App,
     HTTPException,
@@ -59,17 +60,15 @@ _STATUS_CODES = {
 }
 
 # The current UI uses inline handlers and style attributes, so the first CSP
-# needs 'unsafe-inline'. Jost and Chinese UI font CSS is imported from jsdelivr
-# by app.css, so those two directives allow that host; self-hosting the fonts
-# is a follow-up that lets the host be removed. Removing inline handlers/styles
-# is a separate follow-up.
+# needs 'unsafe-inline'. Fonts and vendor modules are served locally. Removing
+# inline handlers/styles is a separate follow-up.
 _SECURITY_HEADERS = {
     "Content-Security-Policy": (
         "default-src 'self'; "
         "script-src 'self' 'unsafe-inline'; "
-        "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+        "style-src 'self' 'unsafe-inline'; "
         "img-src 'self' data: blob:; "
-        "font-src 'self' data: https://cdn.jsdelivr.net; "
+        "font-src 'self' data:; "
         "connect-src 'self'; "
         "worker-src 'self' blob:; "
         "object-src 'none'; "
@@ -143,6 +142,10 @@ def add_response_headers(request, response):
         response.headers.setdefault("X-Request-Id", request_id)
     for name, value in _SECURITY_HEADERS.items():
         response.headers.setdefault(name, value)
+    if _config.get("public_profile"):
+        response.headers.setdefault(
+            "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+        )
 
 
 @app.on_response_completed
@@ -190,6 +193,7 @@ _PUBLIC_API_PATHS = {
 
 _SESSION_COOKIE = "tinyleaf_session"
 _SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+_auth_throttle = AuthThrottle()
 
 
 def _normalize_host(name):
@@ -249,17 +253,63 @@ def _has_valid_token(request, token):
     return _token_matches(request.cookies.get(_SESSION_COOKIE, ""), token)
 
 
+def _secure_cookie_required(config):
+    return bool(config.get("public_profile") or config.get("ssl_cert"))
+
+
+def _set_session_cookie(response, token, config, max_age=None):
+    response.set_cookie(
+        _SESSION_COOKIE,
+        token,
+        max_age=max_age,
+        httponly=True,
+        samesite="Strict",
+        secure=_secure_cookie_required(config),
+        path="/",
+    )
+
+
+def _origin_port(parsed):
+    if parsed.port is not None:
+        return parsed.port
+    return 443 if parsed.scheme == "https" else 80
+
+
 def _origin_allowed(request, config):
     if request.headers.get("sec-fetch-site") == "cross-site":
         return False
     origin = request.headers.get("origin")
     if not origin:
-        return True
+        # Cookie-authenticated unsafe public requests must prove their origin.
+        return not (
+            config.get("public_profile")
+            and request.method not in _SAFE_METHODS
+            and request.cookies.get(_SESSION_COOKIE)
+        )
     try:
-        authority = urlsplit(origin).netloc
+        parsed = urlsplit(origin)
+        if parsed.scheme not in ("http", "https") or not parsed.netloc:
+            return False
+        if config.get("public_profile"):
+            expected = urlsplit(config["public_origin"])
+            return (
+                parsed.scheme == expected.scheme
+                and parsed.hostname == expected.hostname
+                and _origin_port(parsed) == _origin_port(expected)
+            )
+        return _host_allowed(parsed.netloc, config)
     except ValueError:
         return False
-    return _host_allowed(authority, config)
+
+
+def _public_login_asset(path):
+    return path in (
+        "/",
+        "/index.html",
+        "/static/login.html",
+        "/static/js/login.js",
+        "/static/assets/logo.svg",
+    )
 
 
 @app.before_request
@@ -269,11 +319,18 @@ def enforce_access(request):
         return _error_envelope(request, 400, "Host not allowed", "host_not_allowed")
 
     token = _config.get("token")
-    if (
+    authenticated = not token or _has_valid_token(request, token)
+    if _config.get("public_profile") and not authenticated:
+        login_request = request.path in ("/api/auth/session", "/api/auth/logout")
+        if not login_request and not _public_login_asset(request.path):
+            response = _error_envelope(request, 401, "Authentication required", "unauthorized")
+            response.headers["WWW-Authenticate"] = "Bearer"
+            return response
+    elif (
         token
         and request.path.startswith("/api/")
         and request.path not in _PUBLIC_API_PATHS
-        and not _has_valid_token(request, token)
+        and not authenticated
     ):
         response = _error_envelope(request, 401, "Authentication required", "unauthorized")
         response.headers["WWW-Authenticate"] = "Bearer"
@@ -304,6 +361,7 @@ _MIME_TYPES = {
     ".js": "application/javascript",
     ".json": "application/json",
     ".svg": "image/svg+xml",
+    ".woff2": "font/woff2",
     ".png": "image/png",
     ".ico": "image/x-icon",
 }
@@ -358,6 +416,8 @@ def _send_cached_response(filepath, content_type, cache_control, request, charse
 def serve_index(request):
     token = _config.get("token")
     candidate = request.query_params.get("token", [None])[0]
+    if _config.get("public_profile") and candidate is not None:
+        return _error_envelope(request, 403, "Query-token login is disabled", "forbidden")
     if token and candidate is not None:
         if not _token_matches(candidate, token):
             response = _error_envelope(request, 401, "Invalid token", "unauthorized")
@@ -368,16 +428,12 @@ def serve_index(request):
             status_code=302,
             headers={"Location": "/", "Cache-Control": "no-store"},
         )
-        response.set_cookie(
-            _SESSION_COOKIE,
-            token,
-            httponly=True,
-            samesite="Strict",
-            secure=bool(_config.get("ssl_cert")),
-            path="/",
-        )
+        _set_session_cookie(response, token, _config)
         return response
-    filepath = os.path.join(STATIC_DIR, "index.html")
+    filename = "index.html"
+    if _config.get("public_profile") and not _has_valid_token(request, token):
+        filename = "login.html"
+    filepath = os.path.join(STATIC_DIR, filename)
     return _send_cached_response(filepath, "text/html", "no-cache", request)
 
 
@@ -396,17 +452,22 @@ def serve_static(request, filepath):
 
 @app.route("/vendor/<path:filepath>", methods=["GET", "HEAD"])
 def serve_vendor(request, filepath):
-    config_dir = _config.get("config_dir")
-    if not config_dir:
-        abort(404, "Vendor not available in single mode")
-    assert isinstance(config_dir, str)
+    from tinyleaf import vendor
 
     filename = os.path.basename(filepath)
-    full_path = os.path.join(config_dir, "vendor", filename)
-    if not os.path.isfile(full_path):
+    config_dir = _config.get("config_dir")
+    candidates = []
+    if config_dir:
+        user_dir = os.path.join(config_dir, "vendor")
+        if vendor.is_vendor_ready(user_dir):
+            candidates.append(os.path.join(user_dir, filename))
+    candidates.append(os.path.join(vendor.bundled_vendor_dir(), filename))
+
+    full_path = next((path for path in candidates if os.path.isfile(path)), None)
+    if full_path is None:
         abort(404, f"Vendor file not found: {filename}")
 
-    ct = "application/javascript" if filename.endswith(".js") else "application/json"
+    ct = "application/javascript" if filename.endswith((".js", ".mjs")) else "application/json"
     return _send_cached_response(
         full_path,
         ct,
@@ -480,6 +541,13 @@ def api_schema(request):
 def api_auth_session(request):
     """Exchange a valid token for an HttpOnly session cookie."""
     token = _config.get("token")
+    client_key = request.client_addr[0]
+    retry = _auth_throttle.retry_after(client_key)
+    if retry:
+        response = _error_envelope(request, 429, "Too many authentication attempts", "rate_limited")
+        response.headers["Retry-After"] = str(retry)
+        response.headers["Cache-Control"] = "no-store"
+        return response
     try:
         payload = _json_body(request)
     except ValueError:
@@ -490,20 +558,88 @@ def api_auth_session(request):
     if not token:
         return {"authenticated": False, "auth_required": False}
     if not _token_matches(candidate, token):
+        _auth_throttle.record_failure(client_key)
         response = _error_envelope(request, 401, "Invalid token", "unauthorized")
         response.headers["WWW-Authenticate"] = "Bearer"
         response.headers["Cache-Control"] = "no-store"
         return response
+    _auth_throttle.record_success(client_key)
     response = JSONResponse({"authenticated": True})
     response.headers["Cache-Control"] = "no-store"
-    response.set_cookie(
-        _SESSION_COOKIE,
-        token,
-        httponly=True,
-        samesite="Strict",
-        secure=bool(_config.get("ssl_cert")),
-        path="/",
+    _set_session_cookie(response, token, _config)
+    return response
+
+
+def _is_loopback_address(value):
+    import ipaddress
+
+    try:
+        return ipaddress.ip_address(value).is_loopback
+    except ValueError:
+        return value == "localhost"
+
+
+def _require_loopback_request(request):
+    if _config.get("public_profile"):
+        abort(403, "API auth settings are locked in public mode")
+    if not _is_loopback_address(request.client_addr[0]):
+        abort(403, "API auth settings are loopback only")
+
+
+def _auth_settings_response(payload):
+    response = JSONResponse(payload)
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.get("/api/auth/settings")
+def api_auth_settings_get(request):
+    _require_loopback_request(request)
+    return _auth_settings_response(
+        {
+            "enabled": bool(_config.get("token")),
+            "source": _config.get("token_source", "panel"),
+            "loopback": _is_loopback_address(_config.get("host", "")),
+        }
     )
+
+
+@app.put("/api/auth/settings")
+def api_auth_settings_put(request):
+    from tinyleaf import auth
+
+    _require_loopback_request(request)
+    if _config.get("token_source", "panel") == "launch":
+        abort(409, "API token is managed by launch configuration")
+    try:
+        payload = _json_body(request)
+    except ValueError:
+        return _error_envelope(request, 400, "Invalid JSON body", "bad_request")
+    if not isinstance(payload, dict) or not isinstance(payload.get("enabled"), bool):
+        return _error_envelope(request, 400, "enabled must be a boolean", "bad_request")
+
+    enabled = payload["enabled"]
+    if (
+        not enabled
+        and not _is_loopback_address(_config.get("host", ""))
+        and not _config.get("allow_insecure")
+    ):
+        abort(409, "A token is required for a non-loopback bind")
+    token = payload.get("token", "") if enabled else ""
+    if not isinstance(token, str):
+        return _error_envelope(request, 400, "token must be a string", "bad_request")
+    error = auth.validate_token(token) if enabled else None
+    if error:
+        return _error_envelope(request, 400, error, "bad_request")
+    try:
+        auth.save_panel_auth(_config["config_dir"], enabled, token)
+    except (OSError, ValueError) as exc:
+        return _error_envelope(request, 500, str(exc), "internal_error")
+
+    _config["token"] = token
+    _config["token_source"] = "panel"
+    response = _auth_settings_response({"enabled": enabled, "source": "panel"})
+    _set_session_cookie(response, token, _config, max_age=0 if not enabled else None)
     return response
 
 
@@ -512,15 +648,7 @@ def api_auth_logout(request):
     """Clear the session cookie. Public and idempotent."""
     response = JSONResponse({"authenticated": False})
     response.headers["Cache-Control"] = "no-store"
-    response.set_cookie(
-        _SESSION_COOKIE,
-        "",
-        max_age=0,
-        httponly=True,
-        samesite="Strict",
-        secure=bool(_config.get("ssl_cert")),
-        path="/",
-    )
+    _set_session_cookie(response, "", _config, max_age=0)
     return response
 
 

@@ -196,3 +196,13 @@ class TestCleanUsesSharedSet:
 
         assert set(result["removed"]) == {"main.run.xml", "main.aux"}
         assert (tmp_path / "main.tex").exists()
+
+    def test_clean_preserves_synctex_for_navigation(self, tmp_path):
+        (tmp_path / "main.tex").write_text("x", encoding="utf-8")
+        (tmp_path / "main.synctex.gz").write_bytes(b"synctex")
+        (tmp_path / "main.aux").write_text("x", encoding="utf-8")
+
+        result = handlers.handle_clean(_single_config(tmp_path), "project")
+
+        assert result["removed"] == ["main.aux"]
+        assert (tmp_path / "main.synctex.gz").read_bytes() == b"synctex"

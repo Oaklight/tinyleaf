@@ -20,6 +20,15 @@ const I18N = {
     theme: "Theme",
     theme_group_light: "Light",
     theme_group_dark: "Dark",
+    theme_mode_system: "System",
+    theme_mode_light: "Light",
+    theme_mode_dark: "Dark",
+    theme_mode_system_title: "Theme: System",
+    theme_mode_light_title: "Theme: Light",
+    theme_mode_dark_title: "Theme: Dark",
+    language_english: "EN — Language: English",
+    language_chinese: "中 — 语言：中文",
+    theme_mode_chinese: "中文",
     theme_light: "Light",
     theme_paper: "Paper",
     theme_mint: "Mint",
@@ -45,6 +54,9 @@ const I18N = {
     vendor_cdn: "CDN fallback",
     http_proxy: "HTTP Proxy",
     files: "Files",
+    git: "Git",
+    sidebar: "Sidebar",
+    git_panels: "Git panels",
     no_pdf: "No PDF",
     refresh: "Refresh",
     fit: "Fit",
@@ -56,6 +68,12 @@ const I18N = {
     copy: "Copy",
     ready: "Ready",
     projects: "Projects",
+    project_root: "Project root",
+    project_count_one: "{n} local project",
+    project_count_other: "{n} local projects",
+    no_projects: "No projects yet",
+    no_projects_hint: "Open a folder or create a project to start editing.",
+    no_search_results: "No matching projects",
     new_project: "New Project",
     new_project_title: "New Project",
     project_name: "Project name",
@@ -97,6 +115,7 @@ const I18N = {
     diff_unstaged: "Unstaged changes",
     diff_new_file: "New file",
     diff_no_changes: "No changes in this file",
+    diff_load_failed: "Failed to load diff. Try again.",
     no_files_selected: "No files selected",
     files_selected: "file(s) selected",
     commit_selected: "Commit Selected",
@@ -120,7 +139,10 @@ const I18N = {
     confirm_remove_worktree: "Remove worktree for branch \"{name}\"?",
     no_worktrees: "No additional worktrees",
     worktree_main: "main",
+    worktree_switch: "Switch worktree",
     worktree_switching: "Switching worktree...",
+    worktree_switched: "Worktree switched",
+    worktree_switch_failed: "Worktree switch failed",
     open_as_worktree: "Open as worktree",
     create_worktree: "Create worktree",
     select_branch: "Branch",
@@ -139,6 +161,7 @@ const I18N = {
     compile_success: "Compilation successful",
     compile_failed: "Compilation failed",
     compile_cancelled: "Compilation cancelled",
+    cancel_compilation: "Cancel compilation",
     compile_error: "Compile error",
     connection_lost: "Compilation connection lost",
     loading_pdf: "Loading PDF...",
@@ -160,6 +183,7 @@ const I18N = {
     confirm_delete: "Delete \"{name}\"?",
     deleted: "Deleted",
     renamed: "Renamed",
+    rename_failed: "Rename failed",
     uploaded: "Uploaded {n} file(s)",
     open: "Open",
     settings: "Settings",
@@ -179,7 +203,7 @@ const I18N = {
     zoom_in: "Zoom in",
     zoom_out: "Zoom out",
     fit_width: "Fit width",
-    comfort_width: "Comfortable width",
+    comfort_width: "Comfortable width (190 mm)",
     git_repo: "Git repository",
     keyboard_shortcuts: "Keyboard Shortcuts",
     shortcut_editing: "Editing",
@@ -190,6 +214,16 @@ const I18N = {
     sc_save: "Save file",
     sc_find: "Find in file",
     sc_replace: "Find & Replace",
+    replace_label: "Replace",
+    find_next: "Next",
+    find_previous: "Previous",
+    select_all: "Select all",
+    match_case: "Match case",
+    regexp: "Regex",
+    by_word: "Whole word",
+    replace_all: "Replace all",
+    command_palette: "Command palette",
+    results: "Results",
     sc_compile: "Compile",
     sc_files_tab: "Files tab",
     sc_git_tab: "Git tab",
@@ -198,6 +232,8 @@ const I18N = {
     sc_close: "Close dialog / Escape",
     sc_shortcuts: "Show shortcuts",
     sc_synctex: "Jump to source (click on PDF)",
+    synctex_no_forward_match: "No PDF match for the current line",
+    synctex_no_inverse_match: "No editor match for this PDF location",
     pdf_canvas_title: "Ctrl+Click to jump to source",
     sc_forward_search: "Jump to PDF",
     shortcut_pdf: "PDF Preview",
@@ -282,6 +318,12 @@ const I18N = {
     auth_token_label: "Access token",
     auth_submit: "Sign in",
     auth_invalid: "Invalid token",
+    generate_token: "Generate",
+    api_token_hint: "Use at least 16 ASCII characters. A generated token is shown only until you save or close this panel.",
+    api_token_generated: "Copy this new token now. It will not be shown again.",
+    api_auth_launch_managed: "Managed by launch configuration",
+    api_auth_panel_managed: "Managed in this panel",
+    api_auth_save_failed: "Could not update API authentication",
     api_access: "API access",
     auth_state: "Authentication",
     auth_none: "No token configured",
@@ -341,6 +383,15 @@ const I18N = {
     theme: "主题",
     theme_group_light: "明亮",
     theme_group_dark: "深色",
+    theme_mode_system: "系统",
+    theme_mode_light: "明亮",
+    theme_mode_dark: "深色",
+    theme_mode_system_title: "主题：系统",
+    theme_mode_light_title: "主题：明亮",
+    theme_mode_dark_title: "主题：深色",
+    language_english: "EN — Language: English",
+    language_chinese: "中 — 语言：中文",
+    theme_mode_chinese: "中文",
     theme_light: "明亮",
     theme_paper: "纸张",
     theme_mint: "薄荷",
@@ -366,6 +417,9 @@ const I18N = {
     vendor_cdn: "CDN 回退",
     http_proxy: "HTTP 代理",
     files: "文件",
+    git: "Git",
+    sidebar: "侧边栏",
+    git_panels: "Git 面板",
     no_pdf: "无 PDF",
     refresh: "刷新",
     fit: "适宽",
@@ -377,6 +431,11 @@ const I18N = {
     copy: "复制",
     ready: "就绪",
     projects: "项目",
+    project_root: "项目根目录",
+    project_count_other: "{n} 个本地项目",
+    no_projects: "还没有项目",
+    no_projects_hint: "打开文件夹或新建项目开始编辑。",
+    no_search_results: "没有匹配的项目",
     new_project: "新建项目",
     new_project_title: "新建项目",
     project_name: "项目名称",
@@ -418,6 +477,7 @@ const I18N = {
     diff_unstaged: "未暂存的更改",
     diff_new_file: "新文件",
     diff_no_changes: "此文件无更改",
+    diff_load_failed: "差异加载失败，请重试。",
     no_files_selected: "未选择文件",
     files_selected: "个文件已选择",
     commit_selected: "提交所选",
@@ -441,7 +501,10 @@ const I18N = {
     confirm_remove_worktree: "确认移除分支「{name}」的工作树？",
     no_worktrees: "暂无其他工作树",
     worktree_main: "主",
+    worktree_switch: "切换工作树",
     worktree_switching: "切换工作树中...",
+    worktree_switched: "工作树已切换",
+    worktree_switch_failed: "工作树切换失败",
     open_as_worktree: "在工作树中打开",
     create_worktree: "创建工作树",
     select_branch: "分支",
@@ -460,6 +523,7 @@ const I18N = {
     compile_success: "编译成功",
     compile_failed: "编译失败",
     compile_cancelled: "编译已取消",
+    cancel_compilation: "取消编译",
     compile_error: "编译错误",
     connection_lost: "编译连接断开",
     loading_pdf: "加载 PDF...",
@@ -481,6 +545,7 @@ const I18N = {
     confirm_delete: "删除 \"{name}\"？",
     deleted: "已删除",
     renamed: "已重命名",
+    rename_failed: "重命名失败",
     uploaded: "已上传 {n} 个文件",
     open: "打开",
     settings: "设置",
@@ -500,7 +565,7 @@ const I18N = {
     zoom_in: "放大",
     zoom_out: "缩小",
     fit_width: "适应宽度",
-    comfort_width: "舒适宽度",
+    comfort_width: "舒适宽度（190 毫米）",
     git_repo: "Git 仓库",
     keyboard_shortcuts: "键盘快捷键",
     shortcut_editing: "编辑",
@@ -511,6 +576,16 @@ const I18N = {
     sc_save: "保存文件",
     sc_find: "文件内查找",
     sc_replace: "查找与替换",
+    replace_label: "替换",
+    find_next: "下一个",
+    find_previous: "上一个",
+    select_all: "全选",
+    match_case: "区分大小写",
+    regexp: "正则",
+    by_word: "全词",
+    replace_all: "全部替换",
+    command_palette: "命令面板",
+    results: "结果",
     sc_compile: "编译",
     sc_files_tab: "文件标签",
     sc_git_tab: "Git 标签",
@@ -519,6 +594,8 @@ const I18N = {
     sc_close: "关闭对话框 / 退出",
     sc_shortcuts: "显示快捷键",
     sc_synctex: "跳转到源码（点击 PDF）",
+    synctex_no_forward_match: "当前行没有对应的 PDF 位置",
+    synctex_no_inverse_match: "此 PDF 位置没有对应的编辑器位置",
     pdf_canvas_title: "Ctrl+点击跳转到源码",
     sc_forward_search: "跳转到 PDF",
     shortcut_pdf: "PDF 预览",
@@ -603,6 +680,12 @@ const I18N = {
     auth_token_label: "访问令牌",
     auth_submit: "登录",
     auth_invalid: "令牌无效",
+    generate_token: "生成",
+    api_token_hint: "至少使用 16 个 ASCII 字符。生成的令牌仅在本面板保存或关闭前显示。",
+    api_token_generated: "请立即复制新令牌，之后将不再显示。",
+    api_auth_launch_managed: "由启动配置管理",
+    api_auth_panel_managed: "在此面板中管理",
+    api_auth_save_failed: "无法更新 API 身份验证",
     api_access: "API 访问",
     auth_state: "身份验证",
     auth_none: "未配置令牌",
@@ -650,6 +733,92 @@ let currentLang = localStorage.getItem("tinyleaf-lang") || (navigator.language?.
 
 function t(key) { return I18N[currentLang]?.[key] || I18N.en[key] || key; }
 
+function formatDate(value) {
+  return new Intl.DateTimeFormat(currentLang === "zh" ? "zh-CN" : "en", {
+    calendar: "gregory",
+    numberingSystem: "latn",
+    dateStyle: "medium",
+  }).format(new Date(value));
+}
+
+function formatDateTime(value) {
+  return new Intl.DateTimeFormat(currentLang === "zh" ? "zh-CN" : "en", {
+    calendar: "gregory",
+    numberingSystem: "latn",
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(new Date(value));
+}
+
+/** Localize CodeMirror's panel in place, preserving its controls and listeners. */
+function localizeCodeMirrorSearch() {
+  document.querySelectorAll("#editor-container .cm-panel.cm-search").forEach((panel) => {
+    for (const [name, key] of Object.entries({ search: "sc_find", replace: "replace_label" })) {
+      const input = panel.querySelector(`input[name="${name}"]`);
+      if (!input) continue;
+      input.placeholder = t(key);
+      input.setAttribute("aria-label", t(key));
+    }
+    const buttons = {
+      next: "find_next", prev: "find_previous", select: "select_all",
+      replace: "replace_label", replaceAll: "replace_all", close: "pdf_search_close",
+    };
+    for (const [name, key] of Object.entries(buttons)) {
+      const button = panel.querySelector(`button[name="${name}"]`);
+      if (!button) continue;
+      if (name !== "close") button.textContent = t(key);
+      button.setAttribute("aria-label", t(key));
+      button.title = t(key);
+    }
+    for (const [name, key] of Object.entries({ case: "match_case", re: "regexp", word: "by_word" })) {
+      const input = panel.querySelector(`input[name="${name}"]`);
+      const label = input?.closest("label");
+      if (!input || !label) continue;
+      input.setAttribute("aria-label", t(key));
+      label.childNodes.forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE) node.textContent = ` ${t(key)}`;
+      });
+    }
+    groupCodeMirrorSearch(panel);
+  });
+}
+
+/** Group CodeMirror's existing controls without replacing their listeners. */
+function groupCodeMirrorSearch(panel) {
+  if (panel.dataset.grouped === "true") return;
+  const row = (className, children) => {
+    const el = document.createElement("div");
+    el.className = className;
+    children.filter(Boolean).forEach((child) => el.appendChild(child));
+    return el;
+  };
+  const group = (children) => row("cm-search-group", children);
+  const primary = row("cm-search-row cm-search-primary", [
+    panel.querySelector('input[name="search"]'),
+    group([
+      panel.querySelector('button[name="next"]'),
+      panel.querySelector('button[name="prev"]'),
+      panel.querySelector('button[name="select"]'),
+    ]),
+    panel.querySelector('button[name="close"]'),
+  ]);
+  const options = row("cm-search-row cm-search-options", [
+    panel.querySelector('input[name="case"]')?.closest("label"),
+    panel.querySelector('input[name="re"]')?.closest("label"),
+    panel.querySelector('input[name="word"]')?.closest("label"),
+  ]);
+  const replace = row("cm-search-row cm-search-replace", [
+    panel.querySelector('input[name="replace"]'),
+    group([
+      panel.querySelector('button[name="replace"]'),
+      panel.querySelector('button[name="replaceAll"]'),
+    ]),
+  ]);
+  primary.querySelector('button[name="close"]')?.classList.add("cm-search-close");
+  panel.replaceChildren(primary, options, replace);
+  panel.dataset.grouped = "true";
+}
+
 function applyI18n() {
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const key = el.getAttribute("data-i18n");
@@ -688,6 +857,15 @@ function setLang(lang) {
   updateArtifactToggle();
   renderThemeOptions();
   renderHighlightOptions();
+  if (S.files?.length) _populateMainFileSelect();
+  localizeCodeMirrorSearch();
+  updateLanguageButton();
+  updateThemeModeButton();
+  if (document.getElementById("app").classList.contains("project-list-mode")) {
+    const count = document.querySelectorAll("#project-grid .project-card").length;
+    document.getElementById("project-summary").textContent = formatProjectCount(count);
+    if (count === 0) renderProjectEmptyState();
+  }
 }
 
 // ══════════════════════════════════════════
@@ -711,58 +889,135 @@ const THEMES = {
   light: {
     "--bg": "#ffffff", "--bg-card": "#f6f8fa", "--bg-hover": "#eef1f5",
     "--border": "#d1d9e0", "--text": "#1f2328", "--text-dim": "#656d76",
-    "--accent": "#059669", "--accent-hover": "#047857",
+    "--accent": "#047857", "--accent-hover": "#065f46",
+    "--accent-solid": "#047857", "--accent-solid-hover": "#065f46", "--on-accent": "#ffffff",
     "--green": "#1a7f37", "--red": "#cf222e", "--orange": "#bf8700", "--blue": "#0969da",
   },
   paper: {
     "--bg": "#fbf7ef", "--bg-card": "#f4eadc", "--bg-hover": "#eadfce",
     "--border": "#dccbb5", "--text": "#2f2418", "--text-dim": "#7c6b5a",
     "--accent": "#0f766e", "--accent-hover": "#0d5f59",
+    "--accent-solid": "#0f766e", "--accent-solid-hover": "#0d5f59", "--on-accent": "#ffffff",
     "--green": "#1a7f37", "--red": "#b42318", "--orange": "#a15c07", "--blue": "#2563eb",
   },
   mint: {
     "--bg": "#f7fdf9", "--bg-card": "#eefaf3", "--bg-hover": "#dcfce7",
     "--border": "#bbf7d0", "--text": "#17211b", "--text-dim": "#5c7467",
-    "--accent": "#059669", "--accent-hover": "#047857",
+    "--accent": "#047857", "--accent-hover": "#065f46",
+    "--accent-solid": "#047857", "--accent-solid-hover": "#065f46", "--on-accent": "#ffffff",
     "--green": "#16a34a", "--red": "#dc2626", "--orange": "#d97706", "--blue": "#0284c7",
   },
   "indigo-dark": {
     "--bg": "#0f1117", "--bg-card": "#1a1d27", "--bg-hover": "#242838",
     "--border": "#2d3148", "--text": "#e4e7ef", "--text-dim": "#8b90a5",
-    "--accent": "#6366f1", "--accent-hover": "#818cf8",
+    "--accent": "#818cf8", "--accent-hover": "#a5b4fc",
+    "--accent-solid": "#4f46e5", "--accent-solid-hover": "#4338ca", "--on-accent": "#ffffff",
     "--green": "#22c55e", "--red": "#ef4444", "--orange": "#f59e0b", "--blue": "#3b82f6",
   },
   dracula: {
     "--bg": "#282a36", "--bg-card": "#2d2f3d", "--bg-hover": "#383a4a",
     "--border": "#44475a", "--text": "#f8f8f2", "--text-dim": "#6272a4",
     "--accent": "#bd93f9", "--accent-hover": "#caa8fc",
+    "--accent-solid": "#bd93f9", "--accent-solid-hover": "#caa8fc", "--on-accent": "#282a36",
     "--green": "#50fa7b", "--red": "#ff5555", "--orange": "#ffb86c", "--blue": "#8be9fd",
   },
   nord: {
     "--bg": "#2e3440", "--bg-card": "#3b4252", "--bg-hover": "#434c5e",
     "--border": "#4c566a", "--text": "#eceff4", "--text-dim": "#81a1c1",
     "--accent": "#88c0d0", "--accent-hover": "#8fbcbb",
+    "--accent-solid": "#88c0d0", "--accent-solid-hover": "#8fbcbb", "--on-accent": "#2e3440",
     "--green": "#a3be8c", "--red": "#bf616a", "--orange": "#d08770", "--blue": "#5e81ac",
   },
 };
 
 let currentTheme = localStorage.getItem("tinyleaf-theme") || "light";
 if (!THEMES[currentTheme]) currentTheme = "light";
+let themeSwatch = null;
+let highlightSwatch = null;
+const systemThemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+let themeMode = localStorage.getItem("tinyleaf-theme-mode") || "system";
+if (!["system", "light", "dark"].includes(themeMode)) themeMode = "system";
 
-function setTheme(name) {
+function updateThemeModeButton() {
+  const button = document.getElementById("btn-theme-mode");
+  const key = `theme_mode_${themeMode}`;
+  const titleKey = `${key}_title`;
+  button.querySelector("[data-mode-label]").textContent = t(key);
+  button.title = t(titleKey);
+  button.setAttribute("aria-label", t(titleKey));
+  button.dataset.i18nTitle = titleKey;
+  button.dataset.i18nLabel = titleKey;
+  button.querySelector("[data-mode-label]").dataset.i18n = key;
+}
+
+function applyThemeMode() {
+  let name = currentTheme;
+  if (themeMode === "system") {
+    const group = systemThemeQuery.matches ? THEME_GROUPS.dark : THEME_GROUPS.light;
+    if (!group.includes(name)) name = group[0];
+  } else {
+    const group = themeMode === "dark" ? THEME_GROUPS.dark : THEME_GROUPS.light;
+    if (!group.includes(name)) name = group[0];
+  }
+  setTheme(name, true);
+  updateThemeModeButton();
+}
+
+function setTheme(name, preserveMode = false) {
   const vars = THEMES[name];
   if (!vars) return;
+  const group = THEME_GROUPS.dark.includes(name) ? "dark" : "light";
+  if (!preserveMode) themeMode = group;
+  localStorage.setItem("tinyleaf-theme-mode", themeMode);
+  localStorage.setItem(`tinyleaf-theme-${group}`, name);
   const root = document.documentElement;
   for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
   currentTheme = name;
   localStorage.setItem("tinyleaf-theme", name);
   document.getElementById("theme-select").value = name;
-  const brandWordmark = THEME_GROUPS.light.includes(name)
+  themeSwatch?.render();
+  const brandWordmark = group === "light"
     ? "/static/assets/brand-wordmark-light.svg"
     : "/static/assets/brand-wordmark-dark.svg";
   document.querySelectorAll(".brand-wordmark").forEach((img) => {
     img.src = brandWordmark;
   });
+  updateThemeModeButton();
+}
+
+function cycleThemeMode() {
+  const currentGroup = THEME_GROUPS.dark.includes(currentTheme) ? "dark" : "light";
+  localStorage.setItem(`tinyleaf-theme-${currentGroup}`, currentTheme);
+  themeMode = themeMode === "system" ? "light" : themeMode === "light" ? "dark" : "system";
+  localStorage.setItem("tinyleaf-theme-mode", themeMode);
+  if (themeMode !== "system") {
+    currentTheme = localStorage.getItem(`tinyleaf-theme-${themeMode}`)
+      || (themeMode === "dark" ? THEME_GROUPS.dark[0] : THEME_GROUPS.light[0]);
+  }
+  applyThemeMode();
+}
+
+function setupAppearanceButtons() {
+  document.getElementById("btn-theme-mode").onclick = cycleThemeMode;
+  document.getElementById("btn-language-toggle").onclick = () => {
+    setLang(currentLang === "en" ? "zh" : "en");
+  };
+  systemThemeQuery.addEventListener?.("change", () => {
+    if (themeMode === "system") applyThemeMode();
+  });
+  updateThemeModeButton();
+  updateLanguageButton();
+}
+
+function updateLanguageButton() {
+  const button = document.getElementById("btn-language-toggle");
+  const english = currentLang === "en";
+  const key = english ? "language_english" : "language_chinese";
+  button.textContent = english ? "EN" : "中";
+  button.title = t(key);
+  button.setAttribute("aria-label", t(key));
+  button.dataset.i18nTitle = key;
+  button.dataset.i18nLabel = key;
 }
 
 function renderThemeOptions() {
@@ -781,12 +1036,35 @@ function renderThemeOptions() {
     sel.appendChild(optgroup);
   }
   sel.value = currentTheme;
+  themeSwatch?.render();
 }
 
 function initThemeSelect() {
   const sel = document.getElementById("theme-select");
   renderThemeOptions();
   sel.onchange = () => setTheme(sel.value);
+  themeSwatch = createSwatchSelect({
+    selectId: "theme-select",
+    triggerId: "theme-select-trigger",
+    listboxId: "theme-select-listbox",
+    getOptions: () => [
+      ...THEME_GROUPS.light.map((name) => ({
+        value: name,
+        label: t(THEME_LABEL_KEYS[name]),
+        group: t("theme_group_light"),
+        bg: THEMES[name]["--bg"],
+        accent: THEMES[name]["--accent"],
+      })),
+      ...THEME_GROUPS.dark.map((name) => ({
+        value: name,
+        label: t(THEME_LABEL_KEYS[name]),
+        group: t("theme_group_dark"),
+        bg: THEMES[name]["--bg"],
+        accent: THEMES[name]["--accent"],
+      })),
+    ],
+    onChange: setTheme,
+  });
 }
 
 function renderHighlightOptions() {
@@ -796,6 +1074,7 @@ function renderHighlightOptions() {
     addOption(sel, name, t(schema.labelKey));
   }
   sel.value = currentHighlightSchema;
+  highlightSwatch?.render();
 }
 
 function setHighlightSchema(name) {
@@ -803,6 +1082,7 @@ function setHighlightSchema(name) {
   currentHighlightSchema = name;
   localStorage.setItem("tinyleaf-highlight", name);
   document.getElementById("highlight-select").value = name;
+  highlightSwatch?.render();
   for (const entry of S.editors.values()) {
     entry.view.dispatch({
       effects: highlightCompartment.reconfigure(highlightExtension()),
@@ -814,6 +1094,145 @@ function initHighlightSelect() {
   const sel = document.getElementById("highlight-select");
   renderHighlightOptions();
   sel.onchange = () => setHighlightSchema(sel.value);
+  highlightSwatch = createSwatchSelect({
+    selectId: "highlight-select",
+    triggerId: "highlight-select-trigger",
+    listboxId: "highlight-select-listbox",
+    getOptions: () => Object.entries(HIGHLIGHT_SCHEMAS).map(([name, schema]) => ({
+      value: name,
+      label: t(schema.labelKey),
+      bg: schema.swatch.bg,
+      accent: schema.swatch.accent,
+    })),
+    onChange: setHighlightSchema,
+  });
+}
+
+function createSwatchSelect({ selectId, triggerId, listboxId, getOptions, onChange }) {
+  const select = document.getElementById(selectId);
+  const trigger = document.getElementById(triggerId);
+  const listbox = document.getElementById(listboxId);
+  const container = trigger.parentElement;
+  let options = [];
+  let activeIndex = 0;
+
+  const setPatch = (el, option) => {
+    el.style.setProperty("--swatch-bg", option.bg);
+    el.style.setProperty("--swatch-accent", option.accent);
+  };
+
+  function close(returnFocus = false) {
+    listbox.hidden = true;
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.removeAttribute("aria-activedescendant");
+    if (returnFocus) trigger.focus();
+  }
+
+  function focusOption(index) {
+    activeIndex = Math.max(0, Math.min(index, options.length - 1));
+    const optionEls = [...listbox.querySelectorAll("[role='option']")];
+    optionEls.forEach((el, i) => {
+      el.classList.toggle("active", i === activeIndex);
+      el.setAttribute("aria-selected", options[i].value === select.value ? "true" : "false");
+    });
+    const active = optionEls[activeIndex];
+    if (active) {
+      active.focus();
+      trigger.setAttribute("aria-activedescendant", active.id);
+    }
+  }
+
+  function open() {
+    render();
+    listbox.hidden = false;
+    trigger.setAttribute("aria-expanded", "true");
+    const selected = Math.max(0, options.findIndex((option) => option.value === select.value));
+    focusOption(selected);
+  }
+
+  function choose(value) {
+    select.value = value;
+    onChange(value);
+    close(true);
+    render();
+  }
+
+  function render() {
+    options = getOptions();
+    listbox.replaceChildren();
+    let group = null;
+    options.forEach((option, index) => {
+      if (option.group !== group) {
+        group = option.group;
+        if (group) {
+          const label = document.createElement("div");
+          label.className = "swatch-group-label";
+          label.textContent = group;
+          listbox.appendChild(label);
+        }
+      }
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "swatch-option";
+      el.id = `${selectId}-option-${index}`;
+      el.dataset.value = option.value;
+      el.setAttribute("role", "option");
+      el.setAttribute("aria-selected", option.value === select.value ? "true" : "false");
+      el.tabIndex = -1;
+      const patch = document.createElement("span");
+      patch.className = "swatch-patch";
+      patch.setAttribute("aria-hidden", "true");
+      setPatch(patch, option);
+      const label = document.createElement("span");
+      label.className = "swatch-option-label";
+      label.textContent = option.label;
+      el.append(patch, label);
+      el.onclick = () => choose(option.value);
+      listbox.appendChild(el);
+    });
+    const current = options.find((option) => option.value === select.value) || options[0];
+    if (!current) return;
+    trigger.querySelector("[data-value-label]").textContent = current.label;
+    setPatch(trigger.querySelector("[data-swatch]"), current);
+  }
+
+  trigger.onclick = () => {
+    if (listbox.hidden) open();
+    else close(true);
+  };
+  trigger.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      open();
+    }
+  });
+  listbox.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      close(true);
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      focusOption(activeIndex + (event.key === "ArrowDown" ? 1 : -1));
+    } else if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      focusOption(event.key === "Home" ? 0 : options.length - 1);
+    } else if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      if (options[activeIndex]) choose(options[activeIndex].value);
+    } else if (event.key === "Tab") {
+      close();
+    }
+  });
+  document.addEventListener("click", (event) => {
+    if (!container.contains(event.target)) close();
+  });
+  container.addEventListener("focusout", (event) => {
+    if (!container.contains(event.relatedTarget)) close();
+  });
+
+  render();
+  return { render, close };
 }
 
 // ══════════════════════════════════════════
@@ -827,15 +1246,28 @@ async function loadMod(localFile, cdnPath) {
   catch { return await import(CDN + cdnPath); }
 }
 
-// ── PDF.js ──
-const pdfjsLib = await loadMod("pdfjs.js", "pdfjs-dist@4.9.155/build/pdf.min.mjs");
-{
-  let workerSrc = CDN + "pdfjs-dist@4.9.155/build/pdf.worker.min.mjs";
-  try {
-    const r = await fetch(VENDOR + "pdfjs-worker.js", { method: "HEAD" });
-    if (r.ok) workerSrc = VENDOR + "pdfjs-worker.js";
-  } catch {}
-  pdfjsLib.GlobalWorkerOptions.workerSrc = workerSrc;
+// ── PDF.js (loaded only when a PDF is opened) ──
+let pdfjsLib = null;
+let _pdfjsPromise = null;
+
+function getPdfjs() {
+  if (!_pdfjsPromise) {
+    _pdfjsPromise = (async () => {
+      const lib = await loadMod("pdfjs.js", "pdfjs-dist@4.9.155/build/pdf.min.mjs");
+      let workerSrc = CDN + "pdfjs-dist@4.9.155/build/pdf.worker.min.mjs";
+      try {
+        const r = await fetch(VENDOR + "pdfjs-worker.js", { method: "HEAD" });
+        if (r.ok) workerSrc = VENDOR + "pdfjs-worker.js";
+      } catch {}
+      lib.GlobalWorkerOptions.workerSrc = workerSrc;
+      pdfjsLib = lib;
+      return lib;
+    })().catch((err) => {
+      _pdfjsPromise = null;
+      throw err;
+    });
+  }
+  return _pdfjsPromise;
 }
 
 // ── CodeMirror 6 ──
@@ -860,6 +1292,7 @@ const [
 const HIGHLIGHT_SCHEMAS = {
   tinyleaf: {
     labelKey: "highlight_tinyleaf",
+    swatch: { bg: "#ffffff", accent: "#047857" },
     style: HighlightStyle.define([
       { tag: tags.keyword, color: "#047857", fontWeight: "700" },
       { tag: [tags.atom, tags.bool, tags.number], color: "#0d9488" },
@@ -878,6 +1311,7 @@ const HIGHLIGHT_SCHEMAS = {
   },
   solarized: {
     labelKey: "highlight_solarized",
+    swatch: { bg: "#fdf6e3", accent: "#b58900" },
     style: HighlightStyle.define([
       { tag: tags.keyword, color: "#6c71c4", fontWeight: "600" },
       { tag: [tags.atom, tags.bool, tags.number], color: "#2aa198" },
@@ -896,6 +1330,7 @@ const HIGHLIGHT_SCHEMAS = {
   },
   gruvbox: {
     labelKey: "highlight_gruvbox",
+    swatch: { bg: "#fbf1c7", accent: "#af3a03" },
     style: HighlightStyle.define([
       { tag: tags.keyword, color: "#af3a03", fontWeight: "700" },
       { tag: [tags.atom, tags.bool, tags.number], color: "#8f3f71" },
@@ -914,6 +1349,7 @@ const HIGHLIGHT_SCHEMAS = {
   },
   dracula: {
     labelKey: "highlight_dracula",
+    swatch: { bg: "#282a36", accent: "#bd93f9" },
     style: HighlightStyle.define([
       { tag: tags.keyword, color: "#bd93f9", fontWeight: "700" },
       { tag: [tags.atom, tags.bool, tags.number], color: "#ffb86c" },
@@ -1042,19 +1478,21 @@ const LANG_NAME_MAP = {
   ".dockerignore": { mod: "cm-lang-yaml.js", cdn: "@codemirror/lang-yaml@6", fn: "yaml" },
 };
 const _langCache = {};
-async function getLangExtension(filePath) {
+function getLangExtension(filePath) {
   const fileName = filePath.split("/").pop();
   const ext = filePath.includes(".") ? "." + filePath.split(".").pop().toLowerCase() : "";
   const spec = LANG_MAP[ext] || LANG_NAME_MAP[fileName];
-  if (!spec) return null;
+  if (!spec) return Promise.resolve(null);
   const key = spec.mod;
   if (!_langCache[key]) {
-    try { _langCache[key] = await loadMod(spec.mod, spec.cdn); }
-    catch { _langCache[key] = null; }
+    _langCache[key] = loadMod(spec.mod, spec.cdn)
+      .then((mod) => {
+        const extension = mod?.[spec.fn];
+        return typeof extension === "function" ? extension() : extension || null;
+      })
+      .catch(() => null);
   }
-  const mod = _langCache[key];
-  const extension = mod?.[spec.fn];
-  return typeof extension === "function" ? extension() : extension || null;
+  return _langCache[key];
 }
 
 // ══════════════════════════════════════════
@@ -1248,17 +1686,29 @@ function closeOverflowMenus() {
 
 function toggleOverflowMenu(menu, button) {
   const willOpen = menu.hidden;
+  // Read once before any writes. The menu is positioned while hidden, so
+  // opening it never requires a measure-after-show layout pass.
+  const trigger = willOpen ? button.getBoundingClientRect() : null;
+  const viewportWidth = willOpen ? document.documentElement.clientWidth : 0;
+  const viewportHeight = willOpen ? window.innerHeight : 0;
+  const menuWidth = willOpen ? Math.min(280, viewportWidth - 16) : 0;
   closeOverflowMenus();
-  if (willOpen) {
-    menu.hidden = false;
-    button.setAttribute("aria-expanded", "true");
-  }
+  if (!willOpen) return;
+  const top = Math.max(8, trigger.bottom + 4);
+  const left = Math.max(8, Math.min(trigger.right - menuWidth, viewportWidth - menuWidth - 8));
+  menu.style.width = `${Math.round(menuWidth)}px`;
+  menu.style.left = `${Math.round(left)}px`;
+  menu.style.top = `${Math.round(top)}px`;
+  menu.style.maxHeight = `${Math.max(80, viewportHeight - top - 8)}px`;
+  menu.hidden = false;
+  button.setAttribute("aria-expanded", "true");
+  menu.querySelector("button, select, input")?.focus({ preventScroll: true });
 }
 
 /**
- * Move secondary toolbar controls into an overflow menu on narrow screens.
- * Nodes are relocated (not cloned), so their existing listeners and state
- * survive. On desktop they are put back in their original order.
+ * Keep primary actions visible and relocate secondary controls without
+ * cloning them, so their existing listeners and state survive. Clean and
+ * Export stay in More on desktop; mobile also moves Engine, Auto, and Save.
  */
 function setupResponsiveToolbar() {
   const toolbarMenu = document.getElementById("toolbar-more-menu");
@@ -1269,14 +1719,13 @@ function setupResponsiveToolbar() {
   const projectListToolbar = document.querySelector(".project-toolbar");
   const compileBtn = document.getElementById("btn-compile");
   const newProject = document.getElementById("btn-new-project");
-
-  const toolbarItems = [
-    document.getElementById("engine-select"),
-    document.getElementById("auto-compile-label"),
-    document.getElementById("btn-clean"),
-    document.getElementById("btn-export-zip"),
-    document.getElementById("btn-save"),
-  ].filter(Boolean);
+  const engineSelect = document.getElementById("engine-select");
+  const autoCompileLabel = document.getElementById("auto-compile-label");
+  const cleanBtn = document.getElementById("btn-clean");
+  const exportBtn = document.getElementById("btn-export-zip");
+  const saveBtn = document.getElementById("btn-save");
+  const desktopTools = [cleanBtn, exportBtn].filter(Boolean);
+  const mobileTools = [engineSelect, autoCompileLabel, cleanBtn, exportBtn, saveBtn].filter(Boolean);
   const projectItems = [
     document.getElementById("project-sort"),
     document.getElementById("btn-open-folder"),
@@ -1285,22 +1734,20 @@ function setupResponsiveToolbar() {
   ].filter(Boolean);
 
   function placeMobile() {
-    toolbarMenu.replaceChildren(...toolbarItems);
+    toolbarMenu.replaceChildren(...mobileTools);
     projectMenu.replaceChildren(...projectItems);
+    toolbarMore.style.display = "inline-flex";
     closeOverflowMenus();
   }
 
   function placeDesktop() {
-    toolbarMenu.replaceChildren();
+    projectToolbar.insertBefore(engineSelect, compileBtn);
+    projectToolbar.insertBefore(autoCompileLabel, compileBtn);
+    toolbarMore.before(saveBtn);
+    toolbarMenu.replaceChildren(...desktopTools);
     projectMenu.replaceChildren();
-    // Restore: main file, engine, auto, compile, clean, export, separator, save.
-    projectToolbar.insertBefore(toolbarItems[0], compileBtn);
-    projectToolbar.insertBefore(toolbarItems[1], compileBtn);
-    compileBtn.after(toolbarItems[2]);
-    toolbarItems[2].after(toolbarItems[3]);
-    projectToolbar.appendChild(toolbarItems[4]);
-    // Restore project toolbar: search, sort, open folder, new project,
-    // grid, list. Insert open-folder first so sort can sit before it.
+    toolbarMore.style.display = "inline-flex";
+    // Restore project toolbar: search, sort, open folder, new project, grid, list.
     projectListToolbar.insertBefore(projectItems[1], newProject);
     projectListToolbar.insertBefore(projectItems[0], projectItems[1]);
     projectMore.before(projectItems[2]);
@@ -1332,7 +1779,12 @@ function setupResponsiveToolbar() {
     closeOverflowMenus();
   });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeOverflowMenus();
+    if (e.key !== "Escape") return;
+    const open = [[toolbarMenu, toolbarMore], [projectMenu, projectMore]]
+      .find(([menu]) => !menu.hidden);
+    if (!open) return;
+    closeOverflowMenus();
+    open[1].focus();
   });
 
   MOBILE_QUERY.addEventListener?.("change", applyLayout);
@@ -1384,10 +1836,11 @@ function setMobilePane(pane, skipPersist = false, render = true) {
     btn.classList.toggle("active", on);
     btn.setAttribute("aria-selected", on ? "true" : "false");
   });
-  if (pane === "pdf" && render && S.pdfDoc && S.pdfPreview === "pdf") {
+  if (pane === "pdf" && render) {
     const restoreTop = S.pdfScrollTop || 0;
     requestAnimationFrame(() => requestAnimationFrame(async () => {
-      await renderPDF();
+      if (!S.pdfDoc && S.pdfUrl) await loadPDF(S.pdfUrl);
+      else if (S.pdfDoc && S.pdfPreview === "pdf") await renderPDF();
       pdfContainer.scrollTop = restoreTop;
     }));
   }
@@ -1419,15 +1872,39 @@ function setStatus(msg, level = "info") {
   el.style.color = level === "error" ? "var(--red)" : level === "warning" ? "var(--orange)" : level === "success" ? "var(--green)" : "";
 }
 
+async function loadGlobalSettings() {
+  try {
+    const settings = await api("GET", "/api/settings");
+    S._globalSettings = settings;
+    document.getElementById("show-debian-toggle").checked = !!settings.show_debian;
+    const mirrorInput = document.getElementById("registry-mirror-input");
+    if (Object.prototype.hasOwnProperty.call(settings, "registry_mirror")) {
+      mirrorInput.value = settings.registry_mirror || "";
+    } else {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+      const isCN = tz.startsWith("Asia/Shanghai") || tz.startsWith("Asia/Chongqing")
+        || tz.startsWith("Asia/Harbin") || tz.startsWith("Asia/Urumqi")
+        || navigator.language?.startsWith("zh");
+      if (isCN) mirrorInput.value = "docker.1ms.run";
+    }
+    return settings;
+  } catch {
+    return null;
+  }
+}
+
 // ══════════════════════════════════════════
 // Init
 // ══════════════════════════════════════════
 async function init() {
+  setupApiAuthPanel();
   initThemeSelect();
   initHighlightSelect();
-  setTheme(currentTheme);
+  applyThemeMode();
+  setupAppearanceButtons();
   setLang(currentLang);
 
+  const settingsPromise = loadGlobalSettings();
   let info;
   try {
     info = await api("GET", "/api/mode");
@@ -1452,25 +1929,11 @@ async function init() {
   document.getElementById("docker-toggle").checked = S.useDocker;
   syncDockerRows();
 
-  // Load global settings (show_debian, etc.)
-  try {
-    const globalSettings = await api("GET", "/api/settings");
-    S._globalSettings = globalSettings;
-    document.getElementById("show-debian-toggle").checked = !!globalSettings.show_debian;
-    const mirrorInput = document.getElementById("registry-mirror-input");
-    if (Object.prototype.hasOwnProperty.call(globalSettings, "registry_mirror")) {
-      // Respect an explicit value, including an explicit "".
-      mirrorInput.value = globalSettings.registry_mirror || "";
-    } else {
-      // Fresh install: prefill a suggestion, but never save it automatically.
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-      const isCN = tz.startsWith("Asia/Shanghai") || tz.startsWith("Asia/Chongqing")
-        || tz.startsWith("Asia/Harbin") || tz.startsWith("Asia/Urumqi")
-        || navigator.language?.startsWith("zh");
-      if (isCN) mirrorInput.value = "docker.1ms.run";
-    }
-  } catch {}
-  await loadDockerImages();
+  // Settings are not critical to the first editor paint. Docker images load
+  // only when Settings opens.
+  settingsPromise.then((settings) => {
+    if (settings) loadKeybindings(settings.keybindings || {});
+  });
 
   const deepLink = parseDeepLink(location.hash);
   if (S.mode === "multi") {
@@ -1485,9 +1948,14 @@ async function init() {
       showProjectList();
     }
   } else {
-    // Single-project mode ignores deep links; it always opens the one project.
-    const projects = await api("GET", "/api/projects");
-    if (projects.length > 0) openProject(projects[0].name);
+    // Single-project mode includes its name in /api/mode, avoiding a second
+    // request just to discover the project.
+    if (info.project?.name) {
+      openProject(info.project.name);
+    } else {
+      const projects = await api("GET", "/api/projects");
+      if (projects.length > 0) openProject(projects[0].name);
+    }
   }
 
   setupKeybindings();
@@ -1520,16 +1988,28 @@ async function init() {
 function setupSettingsPopup() {
   const btn = document.getElementById("btn-settings");
   const popup = document.getElementById("settings-popup");
+  popup.addEventListener("click", (event) => {
+    if (event.target !== popup) return;
+    popup.classList.remove("open");
+    clearApiTokenInput();
+    btn.focus();
+  });
 
   btn.onclick = (e) => {
     e.stopPropagation();
     popup.classList.toggle("open");
+    if (!popup.classList.contains("open")) clearApiTokenInput();
     closeContextMenu();
-    if (popup.classList.contains("open")) loadApiInfo();
+    if (popup.classList.contains("open")) {
+      loadGlobalSettings();
+      loadDockerImages();
+      loadApiInfo();
+    }
   };
 
   document.getElementById("btn-settings-close").onclick = () => {
     popup.classList.remove("open");
+    clearApiTokenInput();
     btn.focus();
   };
 
@@ -2093,11 +2573,27 @@ function restoreCompileBadge(projectName) {
   badge.hidden = false;
   badge.className = "compile-badge " + (ok ? "success" : cancelled ? "warning" : "error");
   badge.textContent = `${ok ? "✓" : cancelled ? "—" : "✕"} ${elapsedText}`.trim();
-  badge.title = `${label} · ${new Date(state.at).toLocaleString()}`;
+  badge.title = `${label} · ${formatDateTime(state.at)}`;
   badge.setAttribute("aria-label", badge.title);
 }
 
+function formatProjectCount(count) {
+  const locale = currentLang === "zh" ? "zh-CN" : "en";
+  const category = new Intl.PluralRules(locale).select(count);
+  const template = t(`project_count_${category}`) === `project_count_${category}`
+    ? t("project_count_other")
+    : t(`project_count_${category}`);
+  return template.replace("{n}", new Intl.NumberFormat(locale).format(count));
+}
+
+function renderProjectEmptyState() {
+  const grid = document.getElementById("project-grid");
+  grid.innerHTML = `<div class="project-empty"><h2>${t("no_projects")}</h2><p>${t("no_projects_hint")}</p><button type="button" class="primary" id="btn-empty-new-project">${t("new_project")}</button></div>`;
+  document.getElementById("btn-empty-new-project").onclick = showCreateProjectModal;
+}
+
 async function showProjectList() {
+  document.getElementById("project-name").disabled = true;
   localStorage.removeItem("tinyleaf-project");
   clearTimeout(_deepLinkTimer);
   clearDeepLink();
@@ -2109,11 +2605,12 @@ async function showProjectList() {
   document.getElementById("editor-view").style.display = "none";
   document.getElementById("toolbar-project").style.display = "none";
   document.getElementById("toolbar-project-name").style.display = "none";
-  document.getElementById("btn-sidebar-toggle").style.display = "none";
   document.getElementById("btn-sidebar-status-toggle").style.display = "none";
   document.getElementById("layout-switcher").style.display = "none";
 
   const projects = await api("GET", "/api/projects");
+  document.getElementById("project-summary").textContent = formatProjectCount(projects.length);
+  document.getElementById("project-search-empty").hidden = true;
   // Sort by the persisted mode: last opened (default) or name.
   S.projectSort = localStorage.getItem("tinyleaf-project-sort") || "last_opened";
   const sortSelect = document.getElementById("project-sort");
@@ -2127,48 +2624,35 @@ async function showProjectList() {
   });
   const grid = document.getElementById("project-grid");
   grid.innerHTML = "";
+  if (projects.length === 0) {
+    renderProjectEmptyState();
+  }
 
   for (const p of projects) {
-    const card = document.createElement("div");
+    const card = document.createElement("article");
     card.className = "project-card" + (p.exists === false ? " stale" : "");
     card.dataset.testid = "project-card";
     card.dataset.project = p.name;
-    card.tabIndex = 0;
     card.setAttribute("aria-label", `${p.name} — ${p.path || ""}`);
-    card.addEventListener("keydown", (e) => {
-      if (e.target !== card) return;
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        if (p.exists !== false) openProject(p.name);
-      }
-    });
     const timeStr = p.last_opened
-      ? new Date(p.last_opened).toLocaleString()
-      : (p.added_at ? new Date(p.added_at).toLocaleString() : "");
-    const gitBadge = p.git ? `<span class="git-badge" title="Git repository"><svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="2"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg></span>` : "";
+      ? formatDateTime(p.last_opened)
+      : (p.added_at ? formatDateTime(p.added_at) : "");
+    const gitBadge = p.git ? `<span class="git-badge" title="${t("git_repo")}"><svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg><span>${t("shortcut_git")}</span></span>` : "";
     const compileState = getCompileStatus(p.name);
     const compileStatusText = compileState
-      ? `${t(compileState.status === "success" ? "compile_success" : "compile_failed")} · ${new Date(compileState.at).toLocaleString()}`
+      ? `${t(compileState.status === "success" ? "compile_success" : "compile_failed")} · ${formatDateTime(compileState.at)}`
       : "";
     const compileBadge = compileState
       ? `<span class="compile-card-badge ${compileState.status === "success" ? "success" : "error"}" data-testid="project-compile-badge" title="${escapeHtml(compileStatusText)}" aria-label="${escapeHtml(compileStatusText)}">${compileState.status === "success" ? "✓" : "✕"}</span>`
       : "";
-    card.innerHTML = `<h3>${escapeHtml(p.name)} ${gitBadge}${compileBadge}</h3>`
-      + `<div class="project-path" title="${escapeHtml(p.path || "")}">${escapeHtml(p.path || "")}</div>`
-      + `<div class="project-time" data-testid="project-time">${escapeHtml(timeStr)}</div>`
-      + `<button class="rename-btn" title="${t("rename_project")}" aria-label="${escapeHtml(t("rename_project"))}" data-testid="project-rename"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>`
-      + `<button class="remove-btn" title="${t("remove_project")}" aria-label="${escapeHtml(t("remove_project"))}" data-testid="project-remove"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`
-      + `<button class="open-btn" data-testid="project-open" aria-label="${escapeHtml(`${t("open")} ${p.name}`)}">${escapeHtml(t("open"))}</button>`;
-    if (p.exists !== false) {
-      card.onclick = (e) => {
-        if (!e.target.closest(".remove-btn") && !e.target.closest(".rename-btn") &&
-            !e.target.closest(".open-btn")) openProject(p.name);
-      };
-    }
-    card.querySelector(".rename-btn").onclick = (e) => { e.stopPropagation(); showRenameProjectModal(p.name); };
-    card.querySelector(".remove-btn").onclick = (e) => { e.stopPropagation(); showRemoveProjectModal(p.name); };
-    card.querySelector(".open-btn").onclick = (e) => {
-      e.stopPropagation();
+    card.innerHTML = `<button type="button" class="project-card-open" data-testid="project-open" aria-label="${escapeHtml(`${t("open")} ${p.name}`)}" ${p.exists === false ? "disabled" : ""}></button>`
+      + `<div class="project-card-content"><h3><button type="button" class="project-title-edit" title="${t("rename_project_title")}" aria-label="${escapeHtml(`${t("rename_project")}: ${p.name}`)}" data-testid="project-rename"><span class="project-title-text" dir="auto">${escapeHtml(p.name)}</span><svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg></button>${gitBadge}${compileBadge}</h3>`
+      + `<div class="project-path" dir="ltr" title="${escapeHtml(p.path || "")}">${escapeHtml(p.path || "")}</div>`
+      + `<div class="project-time" data-testid="project-time">${escapeHtml(timeStr)}</div></div>`
+      + `<button type="button" class="remove-btn" title="${t("remove_project")}" aria-label="${escapeHtml(`${t("remove_project")}: ${p.name}`)}" data-testid="project-remove"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`;
+    card.querySelector(".project-title-edit").onclick = () => showRenameProjectModal(p.name);
+    card.querySelector(".remove-btn").onclick = () => showRemoveProjectModal(p.name);
+    card.querySelector(".project-card-open").onclick = () => {
       if (p.exists !== false) openProject(p.name);
     };
     grid.appendChild(card);
@@ -2208,11 +2692,15 @@ document.getElementById("btn-open-folder").onclick = showOpenFolderModal;
 document.getElementById("btn-new-project").onclick = showCreateProjectModal;
 document.getElementById("project-search").oninput = (e) => {
   const q = e.target.value.toLowerCase();
+  let visible = 0;
   document.querySelectorAll("#project-grid .project-card:not(.create-new)").forEach(card => {
     const name = card.querySelector("h3")?.textContent.toLowerCase() || "";
     const path = card.querySelector(".project-path")?.textContent.toLowerCase() || "";
-    card.style.display = (name.includes(q) || path.includes(q)) ? "" : "none";
+    const show = name.includes(q) || path.includes(q);
+    card.style.display = show ? "" : "none";
+    if (show) visible += 1;
   });
+  document.getElementById("project-search-empty").hidden = visible > 0;
 };
 
 function showCreateProjectModal() {
@@ -2261,7 +2749,27 @@ function showOpenFolderModal() {
   loadDirBrowser("open-dir-browser", undefined, (full) => openFolderAsProject(full));
 }
 
-function showRenameProjectModal(name) {
+function migrateProjectStorage(oldName, newName) {
+  const moves = [
+    [`tinyleaf-tabs-${oldName}`, `tinyleaf-tabs-${newName}`],
+    [`${COMPILE_STATUS_KEY}${oldName}`, `${COMPILE_STATUS_KEY}${newName}`],
+  ];
+  for (const [oldKey, newKey] of moves) {
+    const value = localStorage.getItem(oldKey);
+    if (value !== null) localStorage.setItem(newKey, value);
+    localStorage.removeItem(oldKey);
+  }
+  if (localStorage.getItem("tinyleaf-project") === oldName) {
+    localStorage.setItem("tinyleaf-project", newName);
+  }
+  QO.projects = QO.projects.map((project) =>
+    project.name === oldName ? { ...project, name: newName } : project,
+  );
+}
+
+function showRenameProjectModal(name, { stayInProject = false } = {}) {
+  const preferredFile = S.currentFile;
+  const preferredMainFile = S.mainFile;
   showModal(t("rename_project_title"),
     `<input type="text" id="inp-rename-project" placeholder="${t("project_name")}" autofocus>`,
     [
@@ -2269,13 +2777,35 @@ function showRenameProjectModal(name) {
       { label: t("rename"), primary: true, action: async () => {
         const newName = document.getElementById("inp-rename-project").value.trim();
         if (!newName || newName === name) { closeModal(); return; }
+        const saveButton = document.querySelector("#modal-actions .primary");
+        saveButton.disabled = true;
+        if (stayInProject) {
+          try {
+            await flushDirtyTabs();
+          } catch (e) {
+            setStatus(e.message, "error");
+            saveButton.disabled = false;
+            return;
+          }
+        }
         try {
           await api("POST", `/api/projects/${enc(name)}/rename-project`, { new_name: newName });
-          closeModal();
-          setStatus(`${t("renamed")}: ${newName}`, "success");
-          showProjectList();
         } catch (e) {
-          setStatus(e.message || "Rename failed", "error");
+          setStatus(e.message || t("rename_failed"), "error");
+          saveButton.disabled = false;
+          return;
+        }
+        closeModal();
+        setStatus(`${t("renamed")}: ${newName}`, "success");
+        migrateProjectStorage(name, newName);
+        if (!stayInProject) {
+          showProjectList();
+          return;
+        }
+        try {
+          await openProject(newName, { flush: false, preferredFile, preferredMainFile });
+        } catch (e) {
+          setStatus(e.message, "error");
         }
       }},
     ]);
@@ -2525,38 +3055,50 @@ function renderDirList(containerId) {
 // ══════════════════════════════════════════
 // Open Project
 // ══════════════════════════════════════════
-async function openProject(name) {
+async function openProject(name, { flush = true, preferredFile = null, preferredMainFile = null } = {}) {
+  if (document.getElementById("diff-pane").classList.contains("open")) closeDiffPane();
+  else {
+    _diffRequestSequence += 1;
+    if (_diffAbortController) _diffAbortController.abort();
+  }
   // About to close every tab: save any dirty ones first, whether this is a
   // project switch or a reopen of the same project from the list.
-  if (S.projectName) flushDirtyTabs();
+  if (flush && S.projectName) {
+    try {
+      await flushDirtyTabs();
+    } catch (err) {
+      setStatus(err.message, "error");
+      return false;
+    }
+  }
   // Clear any tabs from a previous project before switching
   if (S.tabs.length) closeAllTabs();
   S.modified.clear();
   S.projectName = name;
   localStorage.setItem("tinyleaf-project", name);
-  document.getElementById("project-name").textContent = name;
+  const projectTitle = document.getElementById("project-name");
+  projectTitle.textContent = name;
+  projectTitle.disabled = S.mode !== "multi";
+  projectTitle.setAttribute("aria-label", `${t("rename_project")}: ${name}`);
   restoreCompileBadge(name);
   document.getElementById("app").classList.remove("project-list-mode");
   document.getElementById("project-list-view").style.display = "none";
   document.getElementById("editor-view").style.display = "flex";
   document.getElementById("toolbar-project").style.display = "flex";
   document.getElementById("toolbar-project-name").style.display = "flex";
-  document.getElementById("btn-sidebar-toggle").style.display = "";
-  document.getElementById("btn-sidebar-status-toggle").style.display = "";
+  setSidebarCollapsed(document.getElementById("sidebar").classList.contains("collapsed"));
   document.getElementById("layout-switcher").style.display = "";
 
-  // Clear previous project state
-  S.pdfDoc = null;
-  S.pdfTextPages = null;
-  S.pdfPageItems = new Map();
-  S.pdfSearchMatches = [];
-  S.pdfSearchIndex = -1;
+  // Clear previous project state and stop all PDF work.
   closePdfSearch();
+  releasePdf();
   const pdfContainer = document.getElementById("pdf-container");
   pdfContainer.innerHTML = `<div class="pdf-placeholder" data-i18n="compile_to_preview">${t("compile_to_preview")}</div>`;
   setPdfStatus(t("no_pdf"));
 
-  const config = await api("GET", `/api/projects/${enc(name)}/config`);
+  const configPromise = api("GET", `/api/projects/${enc(name)}/config`);
+  const filesPromise = refreshFiles(false);
+  const [config] = await Promise.all([configPromise, filesPromise]);
   document.getElementById("engine-select").value = config.engine || "latexmk";
 
   // Sync auto-compile toggle with project config
@@ -2571,53 +3113,69 @@ async function openProject(name) {
   }
   if (config.docker_image) {
     S.dockerImage = config.docker_image;
-    // Rebuild the option list so a custom project image is selectable too.
-    await loadDockerImages(true);
+    const imageSelect = document.getElementById("docker-image-select");
+    if (![...imageSelect.options].some((option) => option.value === S.dockerImage)) {
+      addOption(imageSelect, S.dockerImage, `${S.dockerImage} (custom)`);
+    }
+    imageSelect.value = S.dockerImage;
   }
 
-  await refreshFiles();
-  fetchProjectSymbols(); // non-blocking symbol fetch for autocomplete
-
-  // Populate main file selector
-  S.mainFile = config.main_file || _detectMainFile();
+  // Populate main file selector, preferring the current file across a
+  // worktree switch when that relative path still exists.
+  S.mainFile = preferredMainFile && S.files.includes(preferredMainFile)
+    ? preferredMainFile
+    : (config.main_file || _detectMainFile());
   _populateMainFileSelect();
 
-  // Restore persisted tabs (drop paths that no longer exist).
+  // Restore tab labels immediately, but create only the active editor. Other
+  // tabs fetch content and allocate a CodeMirror view when first selected.
   const persisted = loadPersistedTabs();
   const validTabs = persisted.tabs.filter((p) => S.files.includes(p));
-  if (validTabs.length > 0) {
-    for (const p of validTabs) {
-      try { await openFile(p); } catch {}
-    }
+  if (preferredFile && S.files.includes(preferredFile)) {
+    S.tabs = [preferredFile, ...validTabs.filter((path) => path !== preferredFile)];
+    await openFile(preferredFile);
+  } else if (validTabs.length > 0) {
+    S.tabs = [...validTabs];
     const desiredActive = persisted.active && validTabs.includes(persisted.active)
       ? persisted.active : validTabs[validTabs.length - 1];
-    if (desiredActive && S.tabs.includes(desiredActive)) switchTab(desiredActive);
+    await openFile(desiredActive);
   } else if (S.files.includes(S.mainFile)) {
     await openFile(S.mainFile);
   } else if (S.files.length > 0) {
     await openFile(S.files[0]);
   }
 
-  await refreshGit();
+  fetchProjectSymbols();
+  refreshGit();
+  if (document.getElementById("git-versions-panel").style.display !== "none") {
+    refreshWorktrees();
+  }
 
-  // Try loading existing PDF
+  // Git and existing PDF preview are deferred until the editor is usable.
   const pdfName = S.mainFile.replace(/\.tex$/, ".pdf");
-  try {
-    const r = await fetch(`/api/projects/${enc(name)}/output/${enc(pdfName)}`);
-    if (r.ok) loadPDF(`/api/projects/${enc(name)}/output/${enc(pdfName)}`);
-  } catch {}
+  const pdfUrl = `/api/projects/${enc(name)}/output/${enc(pdfName)}`;
+  const pdfPaneVisible = !document.getElementById("pdf-pane").classList.contains("collapsed")
+    && (!MOBILE_QUERY.matches || S.mobilePane === "pdf");
+  if (pdfPaneVisible) {
+    fetch(pdfUrl).then((r) => {
+      if (r.ok) return loadPDF(pdfUrl);
+    }).catch(() => {});
+  } else {
+    S.pdfUrl = pdfUrl;
+  }
 
   // Show shortcuts panel on first visit
   if (!localStorage.getItem("tinyleaf-shortcuts-seen")) {
     localStorage.setItem("tinyleaf-shortcuts-seen", "1");
     showShortcutsPopup();
   }
+  return true;
 }
 
 // ══════════════════════════════════════════
 // File Tree
 // ══════════════════════════════════════════
-async function refreshFiles() {
+async function refreshFiles(syncMainFile = true) {
   S.fileTree = await api("GET", `/api/projects/${enc(S.projectName)}/files`);
   // Flatten for quick lookups
   S.files = [];
@@ -2630,7 +3188,7 @@ async function refreshFiles() {
   collect(S.fileTree);
   S.artifactCount = countArtifacts(S.fileTree);
   renderFileTree();
-  _populateMainFileSelect();
+  if (syncMainFile) _populateMainFileSelect();
   updateArtifactToggle();
 }
 
@@ -2643,12 +3201,43 @@ function _detectMainFile() {
   return texFiles[0] || "main.tex";
 }
 
+/** Return the checkout/worktree root used to group a compile target. */
+function compileTargetGroup(filePath) {
+  const parts = filePath.split("/");
+  const worktreeIndex = parts.findIndex((part) => part === "worktrees" || part === ".worktrees");
+  if (worktreeIndex >= 0 && parts.length > worktreeIndex + 2) {
+    return parts.slice(0, worktreeIndex + 2).join("/");
+  }
+  return parts.length > 1 ? parts[0] : "";
+}
+
 function _populateMainFileSelect() {
   const sel = document.getElementById("main-file-select");
   const texFiles = S.files.filter((f) => f.endsWith(".tex"));
-  sel.innerHTML = "";
-  for (const f of texFiles) {
-    addOption(sel, f, f);
+  const groups = new Map();
+  for (const file of texFiles) {
+    const group = compileTargetGroup(file);
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(file);
+  }
+
+  sel.replaceChildren();
+  const collator = new Intl.Collator(currentLang === "zh" ? "zh-CN" : "en", { numeric: true });
+  const sortedGroups = [...groups.entries()].sort(([a], [b]) => {
+    if (!a) return -1;
+    if (!b) return 1;
+    return collator.compare(a, b);
+  });
+  for (const [group, files] of sortedGroups) {
+    const optgroup = document.createElement("optgroup");
+    optgroup.label = group || t("project_root");
+    optgroup.dir = "ltr";
+    files.sort(collator.compare);
+    for (const file of files) {
+      const option = addOption(optgroup, file, file);
+      option.title = file;
+    }
+    sel.appendChild(optgroup);
   }
   if (texFiles.includes(S.mainFile)) {
     sel.value = S.mainFile;
@@ -2726,10 +3315,16 @@ function renderFilteredFiles(query, parent) {
     if (!filePath.toLowerCase().includes(query)) continue;
     const name = filePath.split("/").pop();
     if (!S.showArtifacts && isArtifact(name)) continue;
-    const div = document.createElement("div");
+    const div = document.createElement("button");
+    div.type = "button";
     div.className = "file-item" + (filePath === S.currentFile ? " active" : "") +
       (isArtifact(name) ? " artifact" : "");
-    div.textContent = filePath;
+    if (filePath === S.currentFile) div.setAttribute("aria-current", "page");
+    const label = document.createElement("span");
+    label.className = "file-label";
+    label.dir = "ltr";
+    label.textContent = filePath;
+    div.appendChild(label);
     div.title = filePath;
     div.onclick = () => openFile(filePath);
     parent.appendChild(div);
@@ -2744,17 +3339,22 @@ function renderTreeNodes(nodes, parent, depth) {
       const dirEl = document.createElement("div");
       dirEl.className = "tree-dir";
 
-      const header = document.createElement("div");
+      const header = document.createElement("button");
+      header.type = "button";
       header.className = "tree-dir-header";
-      header.style.paddingLeft = (14 + depth * 16) + "px";
+      header.dataset.path = node.path;
+      header.style.paddingInlineStart = (8 + depth * 16) + "px";
 
       const isOpen = expandedDirs.has(node.path);
-      header.innerHTML = `<span class="arrow ${isOpen ? "open" : ""}"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span> ${escapeHtml(node.name)}`;
+      header.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      header.innerHTML = `<span class="arrow ${isOpen ? "open" : ""}" aria-hidden="true"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></span><span class="tree-label" dir="auto">${escapeHtml(node.name)}</span>`;
       header.onclick = () => {
         if (expandedDirs.has(node.path)) expandedDirs.delete(node.path);
         else expandedDirs.add(node.path);
         saveExpandedDirs();
         renderFileTree();
+        document.querySelector(`#file-tree .tree-dir-header[data-path="${CSS.escape(node.path)}"]`)
+          ?.focus({ preventScroll: true });
       };
       header.oncontextmenu = (e) => fileContextMenu(e, node);
       dirEl.appendChild(header);
@@ -2766,13 +3366,19 @@ function renderTreeNodes(nodes, parent, depth) {
 
       parent.appendChild(dirEl);
     } else {
-      const div = document.createElement("div");
+      const div = document.createElement("button");
+      div.type = "button";
       div.className = "file-item" +
         (node.path === S.currentFile ? " active" : "") +
         (S.modified.has(node.path) ? " modified" : "") +
         (isArtifact(node.name) ? " artifact" : "");
-      div.style.paddingLeft = (18 + depth * 16) + "px";
-      div.textContent = node.name;
+      if (node.path === S.currentFile) div.setAttribute("aria-current", "page");
+      div.style.paddingInlineStart = (26 + depth * 16) + "px";
+      const label = document.createElement("span");
+      label.className = "file-label";
+      label.dir = "ltr";
+      label.textContent = node.name;
+      div.appendChild(label);
       div.title = node.path;
       div.onclick = () => openFile(node.path);
       div.oncontextmenu = (e) => fileContextMenu(e, node);
@@ -2880,6 +3486,10 @@ function loadPersistedTabs() {
 // Switch the visible editor pane to `path`. No-op if path is not an open tab.
 function switchTab(path) {
   if (!path || !S.tabs.includes(path)) return;
+  if (!S.editors.has(path)) {
+    openFile(path).catch((err) => setStatus(`${t("load_error")}: ${err.message}`, "error"));
+    return;
+  }
   S.activeTab = path;
   // Show only the matching pane
   document.querySelectorAll(".editor-tab-pane").forEach((p) => {
@@ -3116,9 +3726,9 @@ async function openFile(filePath) {
     }),
     EditorView.lineWrapping,
   ];
-  const langExt = await getLangExtension(filePath);
-  if (langExt) extensions.push(langExt);
-
+  const languageCompartment = new Compartment();
+  extensions.push(languageCompartment.of([]));
+  let languageActive = true;
   let view;
   try {
     view = new EditorView({
@@ -3126,15 +3736,16 @@ async function openFile(filePath) {
       parent: pane,
     });
   } catch {
-    // Language extension may conflict with CDN-loaded core modules; retry without it
-    extensions.length = extensions.length - (langExt ? 1 : 0);
+    // Keep the editor usable if a language extension conflicts with core modules.
+    extensions.pop();
+    languageActive = false;
     view = new EditorView({
       state: EditorState.create({ doc: data.content, extensions }),
       parent: pane,
     });
   }
 
-  S.editors.set(filePath, { view, mtime: data.mtime || 0 });
+  S.editors.set(filePath, { view, mtime: data.mtime || 0, languageCompartment });
   // Keep the deep link's line in step with scrolling, without racing cursor
   // updates (600 ms vs 400 ms).
   view.scrollDOM.addEventListener("scroll", () => {
@@ -3147,6 +3758,14 @@ async function openFile(filePath) {
   if (!S.tabs.includes(filePath)) S.tabs.push(filePath);
   switchTab(filePath);
   if (MOBILE_QUERY.matches) setMobilePane("editor");
+  if (languageActive) {
+    getLangExtension(filePath).then((langExt) => {
+      const entry = S.editors.get(filePath);
+      if (langExt && entry?.view === view) {
+        view.dispatch({ effects: languageCompartment.reconfigure(langExt) });
+      }
+    });
+  }
 }
 
 function scheduleAutoSave() {
@@ -3267,24 +3886,33 @@ function formatCompileElapsed(ms) {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 }
 
-/** Refresh the elapsed counter inside the running Compile button. */
+/** Refresh elapsed time in the status-bar badge, not the Compile button. */
 function updateCompileElapsed() {
-  const el = document.getElementById("compile-elapsed");
-  if (el && S.compileStartedAt) {
-    el.textContent = formatCompileElapsed(Date.now() - S.compileStartedAt);
+  const badge = document.getElementById("compile-badge");
+  if (badge && S.compileStartedAt) {
+    badge.textContent = formatCompileElapsed(Date.now() - S.compileStartedAt);
   }
 }
 
-/** Turn the Compile button into a spinner + Cancel + elapsed counter. */
+/** Keep the Compile button's size and label stable while compiling. */
 function startCompileUI() {
   S.compileStartedAt = Date.now();
   const btn = document.getElementById("btn-compile");
+  btn.style.width = `${btn.getBoundingClientRect().width}px`;
   btn.classList.add("compiling");
+  const cancelLabel = `${t("compile")} — ${t("cancel_compilation")}`;
+  btn.setAttribute("aria-label", cancelLabel);
+  btn.title = cancelLabel;
   btn.innerHTML = '<span class="compile-spinner" aria-hidden="true"></span>'
-    + `<span>${escapeHtml(t("cancel"))}</span> `
-    + '<span id="compile-elapsed" data-testid="compile-elapsed">0s</span>';
+    + `<span>${escapeHtml(t("compile"))}</span>`;
   const badge = document.getElementById("compile-badge");
-  if (badge) badge.hidden = true;
+  if (badge) {
+    badge.hidden = false;
+    badge.className = "compile-badge compiling";
+    badge.textContent = "0s";
+    badge.title = t("compiling");
+  }
+  updateCompileElapsed();
   clearInterval(S.compileTimer);
   S.compileTimer = setInterval(updateCompileElapsed, 1000);
 }
@@ -3300,6 +3928,9 @@ function finishCompileUI(status) {
   const btn = document.getElementById("btn-compile");
   btn.classList.remove("compiling");
   btn.textContent = t("compile");
+  btn.style.width = "";
+  btn.removeAttribute("aria-label");
+  btn.removeAttribute("title");
   S.compileStartedAt = 0;
 
   const ok = status === "success";
@@ -3447,11 +4078,33 @@ async function doClean() {
 // PDF Viewer
 // ══════════════════════════════════════════
 
+function releasePdf() {
+  closePdfSearch();
+  S.pdfRenderGen += 1;
+  pdfLazyPageObserver?.disconnect();
+  pdfPageObserver?.disconnect();
+  pdfLazyPageObserver = null;
+  pdfPageObserver = null;
+  if (S.pdfDoc) {
+    try { S.pdfDoc.destroy(); } catch {}
+  }
+  S.pdfDoc = null;
+  S.pdfUrl = null;
+  S.pdfTextPages = null;
+  S.pdfPageItems = new Map();
+  S.pdfSearchMatches = [];
+  S.pdfSearchIndex = -1;
+  document.getElementById("pdf-container").replaceChildren();
+}
+
 async function loadPDF(url, opts = {}) {
   const container = document.getElementById("pdf-container");
   // A new document supersedes any image preview and every in-flight render.
   S.pdfPreview = "pdf";
   const gen = ++S.pdfRenderGen;
+  if (S.pdfDoc) {
+    try { S.pdfDoc.destroy(); } catch {}
+  }
   S.pdfDoc = null;
   container.innerHTML = "";
   setPdfStatus(t("loading_pdf"));
@@ -3459,9 +4112,13 @@ async function loadPDF(url, opts = {}) {
 
   try {
     const pdfUrl = url + (url.includes("?") ? "&" : "?") + "t=" + Date.now();
-    const doc = await pdfjsLib.getDocument(pdfUrl).promise;
-    // Another load (or an image preview) started while this one was fetching.
-    if (gen !== S.pdfRenderGen || S.pdfPreview !== "pdf") return;
+    const pdfjs = await getPdfjs();
+    const doc = await pdfjs.getDocument(pdfUrl).promise;
+    // Another load (or navigation) started while this one was fetching.
+    if (gen !== S.pdfRenderGen || S.pdfPreview !== "pdf") {
+      doc.destroy();
+      return;
+    }
     S.pdfDoc = doc;
     if (!opts.preserveZoom) S.pdfZoom = 1.0;
     S.pdfTextPages = null;
@@ -3469,13 +4126,11 @@ async function loadPDF(url, opts = {}) {
     S.pdfSearchMatches = [];
     S.pdfSearchIndex = -1;
     updateZoomLabel();
-    await renderPDF();
+    await renderPDF(false);
     if (S.pdfDoc !== doc) return;
     if (opts.restoreLocation) await restoreViewPosition(opts.restoreLocation);
-    // Extract text in the background for PDF search
-    extractPdfText().catch(() => {});
   } catch (err) {
-    if (S.pdfPreview === "image") return;
+    if (gen !== S.pdfRenderGen || S.pdfPreview === "image") return;
     container.innerHTML = `<div class="pdf-placeholder">${t("pdf_error")}: ${escapeHtml(err.message)}</div>`;
     setPdfStatus(t("pdf_error"));
   }
@@ -3497,8 +4152,10 @@ function setPdfStatus(text) {
   }
 }
 
-// Observer to track which page is currently visible in the PDF container
+// Observers track the current page and render only pages near the viewport.
 let pdfPageObserver = null;
+let pdfLazyPageObserver = null;
+const pdfPageRenderPromises = new WeakMap();
 
 function setupPdfPageObserver() {
   if (pdfPageObserver) pdfPageObserver.disconnect();
@@ -3522,8 +4179,8 @@ function setupPdfPageObserver() {
     }
   }, { root: container, threshold: [0, 0.25, 0.5, 0.75, 1] });
 
-  container.querySelectorAll("canvas[data-page-num]").forEach((c) => {
-    pdfPageObserver.observe(c);
+  container.querySelectorAll(".pdf-page-wrapper[data-page-num]").forEach((wrapper) => {
+    pdfPageObserver.observe(wrapper);
   });
 }
 
@@ -3531,70 +4188,53 @@ function jumpToPdfPage(pageNum) {
   if (!S.pdfDoc) return;
   const n = Math.max(1, Math.min(pageNum, S.pdfDoc.numPages));
   const container = document.getElementById("pdf-container");
-  const canvas = container.querySelector(`canvas[data-page-num="${n}"]`);
-  if (canvas) canvas.scrollIntoView({ behavior: "smooth", block: "start" });
+  const wrapper = container.querySelector(`.pdf-page-wrapper[data-page-num="${n}"]`);
+  if (wrapper) wrapper.scrollIntoView({ behavior: "auto", block: "start" });
   document.getElementById("pdf-page-input").value = n;
 }
 
-async function renderPDF() {
-  if (!S.pdfDoc || S.pdfPreview !== "pdf") return;
-  // Generation token: a newer render (or loadPDF) invalidates this one.
-  const gen = ++S.pdfRenderGen;
-  const doc = S.pdfDoc;
-  const container = document.getElementById("pdf-container");
-  container.innerHTML = "";
+function renderPdfPage(wrapper, doc) {
+  if (wrapper.dataset.rendered === "true") return Promise.resolve();
+  const existing = pdfPageRenderPromises.get(wrapper);
+  if (existing) return existing;
+  const promise = renderPdfPageInternal(wrapper, doc)
+    .finally(() => pdfPageRenderPromises.delete(wrapper));
+  pdfPageRenderPromises.set(wrapper, promise);
+  return promise;
+}
 
-  // Show page nav, hide status text
-  setPdfStatus(null);
-  const pageInput = document.getElementById("pdf-page-input");
-  pageInput.value = 1;
-  pageInput.max = doc.numPages;
-  document.getElementById("pdf-page-total").textContent = `/ ${doc.numPages}`;
-
-  const dpr = window.devicePixelRatio || 2;
-
-  for (let i = 1; i <= doc.numPages; i++) {
-    const page = await doc.getPage(i);
-    if (gen !== S.pdfRenderGen || S.pdfDoc !== doc) return;
-    const baseScale = (container.clientWidth - 40) / page.getViewport({ scale: 1 }).width;
-    const scale = baseScale * S.pdfZoom;
+async function renderPdfPageInternal(wrapper, doc) {
+  if (wrapper.dataset.rendered === "true" || wrapper.dataset.rendering === "true") return;
+  const pageNum = Number(wrapper.dataset.pageNum);
+  const scale = Number(wrapper.dataset.scale);
+  wrapper.dataset.rendering = "true";
+  try {
+    const page = await doc.getPage(pageNum);
+    if (!wrapper.isConnected || S.pdfDoc !== doc) return;
+    if (Number(wrapper.dataset.renderGen) !== S.pdfRenderGen) return;
     const viewport = page.getViewport({ scale });
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Keep CSS geometry independent of PPI while bounding raster memory.
+    const rasterScale = Math.min(dpr, 4096 / (viewport.width * dpr), 4096 / (viewport.height * dpr));
     const canvas = document.createElement("canvas");
-    canvas.width = viewport.width * dpr;
-    canvas.height = viewport.height * dpr;
+    canvas.width = viewport.width * rasterScale;
+    canvas.height = viewport.height * rasterScale;
     canvas.style.width = viewport.width + "px";
     canvas.style.height = viewport.height + "px";
-    canvas.dataset.pageNum = i;
+    canvas.dataset.pageNum = pageNum;
     canvas.dataset.scale = scale;
     canvas.title = t("pdf_canvas_title");
-    // Wrap canvas in a positioned container for the text layer and search
-    // highlight overlays.
-    const wrapper = document.createElement("div");
-    wrapper.className = "pdf-page-wrapper";
-    wrapper.dataset.pageNum = i;
-    wrapper.appendChild(canvas);
-    wrapper.addEventListener("click", (e) => {
-      if (!e.ctrlKey && !e.metaKey) return;
-      e.preventDefault();
-      const rect = canvas.getBoundingClientRect();
-      const pdfX = (e.clientX - rect.left) / scale;
-      const pdfY = (e.clientY - rect.top) / scale;
-      syncTexInverseSearch(i, pdfX, pdfY);
-    });
-    const textLayerDiv = document.createElement("div");
-    textLayerDiv.className = "textLayer";
-    textLayerDiv.style.setProperty("--scale-factor", String(scale));
-    wrapper.appendChild(textLayerDiv);
-    container.appendChild(wrapper);
+    const textLayerDiv = wrapper.querySelector(".textLayer");
+    wrapper.insertBefore(canvas, textLayerDiv);
     const ctx = canvas.getContext("2d");
-    ctx.scale(dpr, dpr);
+    ctx.scale(rasterScale, rasterScale);
     await page.render({ canvasContext: ctx, viewport }).promise;
-    if (gen !== S.pdfRenderGen || S.pdfDoc !== doc) return;
-    // Overlay a selectable text layer so a dragged range is highlighted with
-    // the accent color and its text can be copied.
+    if (!wrapper.isConnected || S.pdfDoc !== doc) return;
+    if (Number(wrapper.dataset.renderGen) !== S.pdfRenderGen) return;
+
     const textContent = await page.getTextContent();
-    S.pdfPageItems.set(i, textContent.items);
-    if (gen !== S.pdfRenderGen || S.pdfDoc !== doc) return;
+    if (!wrapper.isConnected || S.pdfDoc !== doc) return;
+    S.pdfPageItems.set(pageNum, textContent.items);
     try {
       const textLayer = new pdfjsLib.TextLayer({
         textContentSource: textContent,
@@ -3605,14 +4245,108 @@ async function renderPDF() {
     } catch (err) {
       console.warn("PDF text layer:", err.message);
     }
+    if (!wrapper.isConnected || S.pdfDoc !== doc) return;
+    wrapper.dataset.rendered = "true";
+    wrapper.removeAttribute("title");
+    if (S.pdfSearchMatches.some((match) => match.pageNum === pageNum)) {
+      renderPdfSearchHighlights();
+    }
+  } catch (err) {
+    if (wrapper.isConnected) {
+      wrapper.querySelector("canvas")?.remove();
+      wrapper.dataset.rendered = "error";
+      wrapper.title = err.message;
+    }
+  } finally {
+    delete wrapper.dataset.rendering;
+    pdfLazyPageObserver?.unobserve(wrapper);
+  }
+}
+
+function capturePdfViewport() {
+  const container = document.getElementById("pdf-container");
+  const wrappers = [...container.querySelectorAll(".pdf-page-wrapper[data-page-num]")];
+  if (!wrappers.length) return null;
+  const center = container.scrollTop + container.clientHeight / 2;
+  const wrapper = wrappers.find((el) => center >= el.offsetTop && center < el.offsetTop + el.offsetHeight)
+    || wrappers[0];
+  return {
+    pageNum: Number(wrapper.dataset.pageNum),
+    ratio: Math.max(0, Math.min(1, (center - wrapper.offsetTop) / wrapper.offsetHeight)),
+    scrollLeft: container.scrollLeft,
+  };
+}
+
+function restorePdfViewport(state) {
+  if (!state) return;
+  const container = document.getElementById("pdf-container");
+  const wrapper = container.querySelector(`.pdf-page-wrapper[data-page-num="${state.pageNum}"]`);
+  if (!wrapper) return;
+  container.scrollTop = wrapper.offsetTop + state.ratio * wrapper.offsetHeight - container.clientHeight / 2;
+  container.scrollLeft = state.scrollLeft;
+  document.getElementById("pdf-page-input").value = state.pageNum;
+}
+
+async function renderPDF(preserveViewport = true) {
+  if (!S.pdfDoc || S.pdfPreview !== "pdf") return;
+  const viewState = preserveViewport ? capturePdfViewport() : null;
+  const gen = ++S.pdfRenderGen;
+  const doc = S.pdfDoc;
+  const container = document.getElementById("pdf-container");
+  pdfLazyPageObserver?.disconnect();
+  container.innerHTML = "";
+
+  setPdfStatus(null);
+  const pageInput = document.getElementById("pdf-page-input");
+  pageInput.value = 1;
+  pageInput.max = doc.numPages;
+  document.getElementById("pdf-page-total").textContent = `/ ${doc.numPages}`;
+
+  pdfLazyPageObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) renderPdfPage(entry.target, doc);
+    }
+  }, { root: container, rootMargin: "100% 0px", threshold: 0 });
+
+  for (let i = 1; i <= doc.numPages; i++) {
+    const page = await doc.getPage(i);
     if (gen !== S.pdfRenderGen || S.pdfDoc !== doc) return;
+    const baseScale = (container.clientWidth - 40) / page.getViewport({ scale: 1 }).width;
+    const scale = baseScale * S.pdfZoom;
+    const viewport = page.getViewport({ scale });
+    const wrapper = document.createElement("div");
+    wrapper.className = "pdf-page-wrapper";
+    wrapper.dataset.pageNum = i;
+    wrapper.dataset.scale = scale;
+    wrapper.dataset.renderGen = gen;
+    wrapper.style.width = viewport.width + "px";
+    wrapper.style.height = viewport.height + "px";
+    wrapper.title = t("loading_pdf");
+    const textLayerDiv = document.createElement("div");
+    textLayerDiv.className = "textLayer";
+    textLayerDiv.style.setProperty("--scale-factor", String(scale));
+    wrapper.appendChild(textLayerDiv);
+    wrapper.addEventListener("click", async (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      let canvas = wrapper.querySelector("canvas");
+      if (!canvas) {
+        await renderPdfPage(wrapper, doc);
+        canvas = wrapper.querySelector("canvas");
+      }
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const pdfX = (e.clientX - rect.left) / scale;
+      const pdfY = (e.clientY - rect.top) / scale;
+      syncTexInverseSearch(i, pdfX, pdfY);
+    });
+    container.appendChild(wrapper);
+    pdfLazyPageObserver.observe(wrapper);
   }
   if (gen !== S.pdfRenderGen || S.pdfDoc !== doc) return;
   setupPdfPageObserver();
-  // Re-apply search highlights after re-render (e.g. zoom change)
-  if (S.pdfSearchMatches.length > 0) {
-    renderPdfSearchHighlights();
-  }
+  if (viewState) restorePdfViewport(viewState);
+  if (S.pdfSearchMatches.length > 0) renderPdfSearchHighlights();
 }
 
 function updateZoomLabel() {
@@ -3623,14 +4357,13 @@ async function captureViewPosition() {
   if (!S.pdfDoc || !S.projectName) return null;
   const container = document.getElementById("pdf-container");
   const pageNum = parseInt(document.getElementById("pdf-page-input").value) || 1;
-  const canvas = container.querySelector(`canvas[data-page-num="${pageNum}"]`);
-  if (!canvas) return null;
-  const scale = parseFloat(canvas.dataset.scale);
+  const wrapper = container.querySelector(`.pdf-page-wrapper[data-page-num="${pageNum}"]`);
+  if (!wrapper) return null;
+  const scale = parseFloat(wrapper.dataset.scale);
   if (!scale) return null;
-  const wrapper = canvas.closest(".pdf-page-wrapper") || canvas;
   const centerY = container.scrollTop + container.clientHeight / 2;
   const pdfY = (centerY - wrapper.offsetTop) / scale;
-  const pdfX = (canvas.clientWidth / 2) / scale;
+  const pdfX = (wrapper.clientWidth / 2) / scale;
   try {
     const data = await api("GET",
       `/api/projects/${enc(S.projectName)}/synctex?page=${pageNum}&x=${pdfX}&y=${pdfY}`);
@@ -3648,21 +4381,43 @@ async function restoreViewPosition(location) {
       `/api/projects/${enc(S.projectName)}/synctex/forward?file=${enc(location.file)}&line=${location.line}`);
     if (!data.page) return;
     const container = document.getElementById("pdf-container");
-    const canvas = container.querySelector(`canvas[data-page-num="${data.page}"]`);
-    if (!canvas) return;
-    const scale = parseFloat(canvas.dataset.scale);
-    const wrapper = canvas.closest(".pdf-page-wrapper") || canvas;
+    const wrapper = container.querySelector(`.pdf-page-wrapper[data-page-num="${data.page}"]`);
+    if (!wrapper) return;
+    const scale = parseFloat(wrapper.dataset.scale);
     container.scrollTop = wrapper.offsetTop + data.y * scale - container.clientHeight / 2;
   } catch (err) {
     console.warn("restoreViewPosition:", err.message);
   }
 }
 
+let _editorBlinkSequence = 0;
+
+function blinkEditorLine(view, line) {
+  const sequence = ++_editorBlinkSequence;
+  view.dom.classList.add("synctex-editor-target");
+  requestAnimationFrame(() => {
+    const position = view.domAtPos(line.from);
+    const node = position.node.nodeType === Node.ELEMENT_NODE
+      ? position.node
+      : position.node.parentElement;
+    const lineEl = node?.closest(".cm-line");
+    lineEl?.classList.add("synctex-editor-blink");
+    setTimeout(() => {
+      if (sequence !== _editorBlinkSequence) return;
+      lineEl?.classList.remove("synctex-editor-blink");
+      view.dom.classList.remove("synctex-editor-target");
+    }, 1600);
+  });
+}
+
 async function syncTexInverseSearch(page, x, y) {
   try {
     const data = await api("GET",
       `/api/projects/${enc(S.projectName)}/synctex?page=${page}&x=${x}&y=${y}`);
-    if (!data.file || !data.line) return;
+    if (!data.file || !data.line) {
+      setStatus(t("synctex_no_inverse_match"), "warning");
+      return;
+    }
     if (data.file !== S.currentFile) await openFile(data.file);
     if (S.editorView) {
       const line = S.editorView.state.doc.line(data.line);
@@ -3671,44 +4426,65 @@ async function syncTexInverseSearch(page, x, y) {
         effects: EditorView.scrollIntoView(line.from, { y: "center" })
       });
       S.editorView.focus();
+      blinkEditorLine(S.editorView, line);
     }
   } catch (err) {
-    console.warn("SyncTeX:", err.message);
+    setStatus(t("synctex_no_inverse_match"), "warning");
   }
+}
+
+async function ensurePdfLoaded() {
+  if (S.pdfDoc && S.pdfPreview === "pdf") return true;
+  if (!S.pdfUrl) return false;
+  await loadPDF(S.pdfUrl);
+  return !!S.pdfDoc && S.pdfPreview === "pdf";
 }
 
 async function syncTexForwardSearch() {
   if (!S.editorView || !S.currentFile || !S.projectName) return;
-  const container = document.getElementById("pdf-container");
-  if (!container.querySelector("canvas")) {
-    setStatus("Compile first to enable forward search", "warn");
+  if (!await ensurePdfLoaded()) {
+    setStatus(t("pdf_error"), "error");
     return;
   }
+  const container = document.getElementById("pdf-container");
   const lineNum = S.editorView.state.doc.lineAt(
     S.editorView.state.selection.main.head
   ).number;
   try {
     const data = await api("GET",
       `/api/projects/${enc(S.projectName)}/synctex/forward?file=${enc(S.currentFile)}&line=${lineNum}`);
-    if (!data.page) return;
-    const canvases = container.querySelectorAll("canvas");
-    const canvas = canvases[data.page - 1];
-    if (!canvas) return;
-    const scale = parseFloat(canvas.dataset.scale);
-    const cssY = data.y * scale;
-    const wrapper = canvas.closest(".pdf-page-wrapper") || canvas;
-    const wrapperTop = wrapper.offsetTop;
-    container.scrollTop = wrapperTop + cssY - container.clientHeight / 2;
-    // Flash highlight
+    if (!data.page) {
+      setStatus(t("synctex_no_forward_match"), "warning");
+      return;
+    }
+    const wrapper = container.querySelector(`.pdf-page-wrapper[data-page-num="${data.page}"]`);
+    if (!wrapper) {
+      setStatus(t("synctex_no_forward_match"), "warning");
+      return;
+    }
+    await renderPdfPage(wrapper, S.pdfDoc);
+    const scale = parseFloat(wrapper.dataset.scale);
+    const boxWidth = data.width > 0 ? data.width * scale : wrapper.clientWidth;
+    const boxHeight = data.height + data.depth > 0
+      ? (data.height + data.depth) * scale
+      : 20;
+    const left = Math.max(0, Math.min(wrapper.clientWidth, (data.x || 0) * scale));
+    const top = Math.max(0, Math.min(wrapper.clientHeight, ((data.y || 0) - (data.height || 0)) * scale));
+    if (left >= wrapper.clientWidth || top >= wrapper.clientHeight) {
+      setStatus(t("synctex_no_forward_match"), "warning");
+      return;
+    }
+    container.scrollTop = wrapper.offsetTop + top + boxHeight / 2 - container.clientHeight / 2;
     const marker = document.createElement("div");
     marker.className = "synctex-highlight";
-    marker.style.top = `${wrapperTop + cssY - 10}px`;
-    marker.style.left = `${wrapper.offsetLeft}px`;
-    marker.style.width = `${canvas.width / (window.devicePixelRatio || 1)}px`;
-    container.appendChild(marker);
-    setTimeout(() => marker.remove(), 1500);
+    marker.style.left = `${left}px`;
+    marker.style.top = `${top}px`;
+    marker.style.width = `${Math.max(0, Math.min(boxWidth, wrapper.clientWidth - left))}px`;
+    marker.style.height = `${boxHeight}px`;
+    wrapper.appendChild(marker);
+    setTimeout(() => marker.remove(), 1600);
   } catch (err) {
-    setStatus(`SyncTeX: ${err.message}`, "warn");
+    setStatus(t("synctex_no_forward_match"), "warning");
   }
 }
 
@@ -3735,23 +4511,42 @@ function showImagePreview(url, filePath) {
 // PDF Search
 // ══════════════════════════════════════════
 
-// Extract text content from all pages of the current PDF document.
-// Each page entry contains the page number and an array of text items
-// with their position transforms. Called once after PDF loads.
+// Extract text only when PDF search needs it. A document change cancels the
+// result so pages from two documents can never be mixed.
 async function extractPdfText() {
-  if (!S.pdfDoc) return;
+  const doc = S.pdfDoc;
+  if (!doc) return;
   const pages = [];
-  for (let i = 1; i <= S.pdfDoc.numPages; i++) {
+  for (let i = 1; i <= doc.numPages; i++) {
     let items = S.pdfPageItems.get(i);
     if (!items) {
-      const page = await S.pdfDoc.getPage(i);
+      const page = await doc.getPage(i);
       const content = await page.getTextContent();
+      if (S.pdfDoc !== doc) return;
       items = content.items;
       S.pdfPageItems.set(i, items);
     }
     pages.push({ pageNum: i, items });
   }
-  S.pdfTextPages = pages;
+  if (S.pdfDoc === doc) S.pdfTextPages = pages;
+}
+
+let _pdfTextPromise = null;
+let _pdfTextDocument = null;
+
+function ensurePdfText() {
+  if (S.pdfTextPages) return Promise.resolve();
+  if (_pdfTextPromise && _pdfTextDocument === S.pdfDoc) return _pdfTextPromise;
+  const doc = S.pdfDoc;
+  const promise = extractPdfText().finally(() => {
+    if (_pdfTextPromise === promise) {
+      _pdfTextPromise = null;
+      _pdfTextDocument = null;
+    }
+  });
+  _pdfTextPromise = promise;
+  _pdfTextDocument = doc;
+  return promise;
 }
 
 // Search extracted text for query string (case-insensitive).
@@ -3839,9 +4634,8 @@ function renderPdfSearchHighlights() {
     if (!wrapper) continue;
     const canvas = wrapper.querySelector("canvas");
     if (!canvas) continue;
-    const scale = parseFloat(canvas.dataset.scale);
-    // Get the viewport height for coordinate conversion
-    const viewportHeight = parseFloat(canvas.style.height) / scale;
+    const scale = parseFloat(wrapper.dataset.scale);
+    const viewportHeight = parseFloat(wrapper.style.height) / scale;
 
     for (const span of match.spannedItems) {
       const rect = calcHighlightRect(span.item, span.charStart, span.charEnd, scale, viewportHeight);
@@ -3862,8 +4656,10 @@ function renderPdfSearchHighlights() {
 function updatePdfSearchCount() {
   const countEl = document.getElementById("pdf-search-count");
   const total = S.pdfSearchMatches.length;
-  if (total === 0) {
-    const query = document.getElementById("pdf-search-input").value;
+  const query = document.getElementById("pdf-search-input").value.trim();
+  if (query && !S.pdfTextPages) {
+    countEl.textContent = t("loading");
+  } else if (total === 0) {
     countEl.textContent = query ? t("pdf_search_no_results") : "";
   } else {
     countEl.textContent = t("pdf_search_count")
@@ -3883,9 +4679,9 @@ function scrollToPdfMatch(index) {
     // Scroll so the match is visible
     const activeHl = wrapper.querySelector(`.pdf-search-highlight[data-match-index="${index}"]`);
     if (activeHl) {
-      activeHl.scrollIntoView({ behavior: "smooth", block: "center" });
+      activeHl.scrollIntoView({ behavior: "auto", block: "center" });
     } else {
-      wrapper.scrollIntoView({ behavior: "smooth", block: "start" });
+      wrapper.scrollIntoView({ behavior: "auto", block: "start" });
     }
   }
   // Update page input
@@ -3895,15 +4691,25 @@ function scrollToPdfMatch(index) {
   updatePdfSearchCount();
 }
 
-// Run a PDF search with the given query string.
-function executePdfSearch(query) {
+// Run a PDF search with the given query string, extracting text on demand.
+async function executePdfSearch(query) {
+  const input = document.getElementById("pdf-search-input");
+  const bar = document.getElementById("pdf-search-bar");
+  if (query && !S.pdfTextPages) {
+    updatePdfSearchCount();
+    try {
+      await ensurePdfText();
+    } catch {
+      document.getElementById("pdf-search-count").textContent = t("pdf_error");
+      return;
+    }
+  }
+  if (bar.classList.contains("hidden") || input.value.trim() !== query) return;
   S.pdfSearchMatches = searchPdfText(query);
   S.pdfSearchIndex = S.pdfSearchMatches.length > 0 ? 0 : -1;
   renderPdfSearchHighlights();
   updatePdfSearchCount();
-  if (S.pdfSearchIndex >= 0) {
-    scrollToPdfMatch(0);
-  }
+  if (S.pdfSearchIndex >= 0) scrollToPdfMatch(0);
 }
 
 // Navigate to the next or previous match.
@@ -3920,7 +4726,11 @@ function pdfSearchPrev() {
 }
 
 // Open the PDF search bar and focus the input.
-function openPdfSearch() {
+async function openPdfSearch() {
+  if (!await ensurePdfLoaded()) {
+    setStatus(t("pdf_error"), "error");
+    return;
+  }
   const bar = document.getElementById("pdf-search-bar");
   bar.classList.remove("hidden");
   const input = document.getElementById("pdf-search-input");
@@ -3931,12 +4741,15 @@ function openPdfSearch() {
 // Close the PDF search bar and clear highlights.
 function closePdfSearch() {
   const bar = document.getElementById("pdf-search-bar");
+  if (bar.classList.contains("hidden")) return;
+  const focusWasInBar = bar.contains(document.activeElement);
   bar.classList.add("hidden");
   document.getElementById("pdf-search-input").value = "";
   document.getElementById("pdf-search-count").textContent = "";
   S.pdfSearchMatches = [];
   S.pdfSearchIndex = -1;
   clearPdfSearchHighlights();
+  if (focusWasInBar) document.getElementById("btn-pdf-search").focus();
 }
 
 // ══════════════════════════════════════════
@@ -3949,52 +4762,57 @@ function toggleLog() { document.getElementById("log-panel").classList.toggle("op
 // Layout Switcher
 // ══════════════════════════════════════════
 function setLayout(mode) {
-  const sidebar          = document.getElementById("sidebar");
-  const editorPane       = document.getElementById("editor-pane");
-  const pdfPane          = document.getElementById("pdf-pane");
-  const resizeSidebar    = document.getElementById("resize-sidebar");
-  const resizePdf        = document.getElementById("resize-pdf");
+  const editorPane = document.getElementById("editor-pane");
+  const pdfPane = document.getElementById("pdf-pane");
+  const resizePdf = document.getElementById("resize-pdf");
+  const pdfOnly = mode === "pdf";
 
-  if (mode === "editor") {
-    sidebar.classList.remove("collapsed");
-    editorPane.classList.remove("hidden");
-    pdfPane.classList.add("collapsed");
-    resizeSidebar.classList.remove("hidden");
-    resizePdf.classList.add("hidden");
-  } else if (mode === "split") {
-    sidebar.classList.remove("collapsed");
-    editorPane.classList.remove("hidden");
-    pdfPane.classList.remove("collapsed");
+  // Every layout preserves the current sidebar state. Refresh restores the
+  // saved state separately in initPanels.
+  setSidebarCollapsed(document.getElementById("sidebar").classList.contains("collapsed"));
+  editorPane.classList.toggle("hidden", pdfOnly);
+  pdfPane.classList.toggle("collapsed", mode === "editor");
+  resizePdf.classList.toggle("hidden", mode !== "split");
+  if (mode === "split") {
     const savedPdfW = localStorage.getItem("tinyleaf-pdf-width");
     if (savedPdfW) pdfPane.style.flex = "0 0 " + savedPdfW + "px";
-    resizeSidebar.classList.remove("hidden");
-    resizePdf.classList.remove("hidden");
-  } else if (mode === "pdf") {
-    sidebar.classList.add("collapsed");
-    editorPane.classList.add("hidden");
-    pdfPane.classList.remove("collapsed");
+  } else if (pdfOnly) {
     pdfPane.style.flex = "";
-    resizeSidebar.classList.add("hidden");
-    resizePdf.classList.add("hidden");
   }
 
   document.querySelectorAll(".layout-btn").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.layout === mode);
+    const on = btn.dataset.layout === mode;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
   });
 
   localStorage.setItem("tinyleaf-layout", mode);
   S.layoutMode = mode;
-  if (S.pdfDoc) requestAnimationFrame(() => requestAnimationFrame(() => renderPDF()));
+  if (mode !== "editor" && !S.pdfDoc && S.pdfUrl) {
+    loadPDF(S.pdfUrl);
+  } else if (S.pdfDoc) {
+    requestAnimationFrame(() => requestAnimationFrame(() => renderPDF()));
+  }
+}
+
+function setSidebarCollapsed(collapsed) {
+  const sidebar = document.getElementById("sidebar");
+  const toggle = document.getElementById("btn-sidebar-status-toggle");
+  sidebar.classList.toggle("collapsed", collapsed);
+  document.getElementById("resize-sidebar").classList.toggle("hidden", collapsed);
+  document.getElementById("editor-view").classList.toggle("sidebar-collapsed", collapsed);
+  toggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+  toggle.style.display = S.projectName ? "inline-flex" : "none";
 }
 
 function toggleSidebar() {
   const sidebar = document.getElementById("sidebar");
-  const resizeSidebar = document.getElementById("resize-sidebar");
-  const editorView = document.getElementById("editor-view");
-  const isCollapsed = sidebar.classList.toggle("collapsed");
-  resizeSidebar.classList.toggle("hidden", isCollapsed);
-  editorView.classList.toggle("sidebar-collapsed", isCollapsed);
-  localStorage.setItem("tinyleaf-sidebar-collapsed", isCollapsed ? "1" : "0");
+  const toggle = document.getElementById("btn-sidebar-status-toggle");
+  const focusWasInSidebar = sidebar.contains(document.activeElement);
+  const collapsed = !sidebar.classList.contains("collapsed");
+  setSidebarCollapsed(collapsed);
+  localStorage.setItem("tinyleaf-sidebar-collapsed", collapsed ? "1" : "0");
+  if (collapsed && focusWasInSidebar) toggle.focus();
 }
 
 function clearLog() {
@@ -4083,19 +4901,42 @@ function setupLogClickHandler() {
 // ══════════════════════════════════════════
 // Sidebar Tab Switching
 // ══════════════════════════════════════════
-function switchSidebarTab(tabName) {
+function switchSidebarTab(tabName, focusSearch = true) {
   document.querySelectorAll(".sidebar-tab").forEach((t) => {
     const on = t.dataset.tab === tabName;
     t.classList.toggle("active", on);
     t.setAttribute("aria-selected", on ? "true" : "false");
+    t.tabIndex = on ? 0 : -1;
   });
   document.getElementById("sidebar-files").style.display = tabName === "files" ? "flex" : "none";
   document.getElementById("sidebar-git").style.display = tabName === "git" ? "flex" : "none";
   document.getElementById("sidebar-search").style.display = tabName === "search" ? "flex" : "none";
   document.getElementById("sidebar-outline").style.display = tabName === "outline" ? "flex" : "none";
   if (tabName === "git") refreshGit();
-  if (tabName === "search") document.getElementById("project-search-input").focus();
+  if (tabName === "search" && focusSearch) document.getElementById("project-search-input").focus();
   if (tabName === "outline") renderOutline();
+}
+
+/** Arrow/Home/End navigation with one Tab stop for a tab list. */
+function setupTabKeyboard(list, tabSelector, activate) {
+  if (!list) return;
+  list.addEventListener("keydown", (e) => {
+    const current = e.target.closest("[role='tab']");
+    if (!current || !list.contains(current)) return;
+    const tabs = [...list.querySelectorAll(tabSelector)].filter((tab) => !tab.disabled);
+    const index = tabs.indexOf(current);
+    if (index < 0) return;
+    let nextIndex;
+    if (e.key === "ArrowDown" || e.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+    else if (e.key === "ArrowUp" || e.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+    else if (e.key === "Home") nextIndex = 0;
+    else if (e.key === "End") nextIndex = tabs.length - 1;
+    else return;
+    e.preventDefault();
+    const next = tabs[nextIndex];
+    next.focus();
+    activate(next);
+  });
 }
 
 // ══════════════════════════════════════════
@@ -4140,12 +4981,13 @@ function renderSearchResults(data, query, caseSensitive) {
   const highlightRe = new RegExp(query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), flags);
 
   let html = "";
-  for (const file of files) {
+  for (const [fileIndex, file] of files.entries()) {
     const matches = data.results[file];
+    const groupId = `search-group-${fileIndex}`;
     html += `<div class="search-file-group">`;
-    html += `<div class="search-file-header" data-toggle>`;
-    html += `<span>${escapeHtml(file)}</span><span class="match-count">${matches.length}</span></div>`;
-    html += `<div>`;
+    html += `<button type="button" class="search-file-header" data-toggle aria-expanded="true" aria-controls="${groupId}">`;
+    html += `<span dir="ltr">${escapeHtml(file)}</span><span class="match-count">${matches.length}</span></button>`;
+    html += `<div id="${groupId}">`;
     for (const m of matches) {
       // Highlight by escaping each segment separately. Escaping first would
       // turn query characters like & " ' into entities, so the query would
@@ -4159,8 +5001,8 @@ function renderSearchResults(data, query, caseSensitive) {
       }
       if (last < m.text.length) parts.push(escapeHtml(m.text.slice(last)));
       const safe = parts.join("");
-      html += `<div class="search-match" data-file="${escapeHtml(file)}" data-line="${m.line}">`;
-      html += `<span class="line-num">${m.line}</span><span class="line-text">${safe}</span></div>`;
+      html += `<button type="button" class="search-match" data-file="${escapeHtml(file)}" data-line="${m.line}">`;
+      html += `<span class="line-num">${m.line}</span><span class="line-text" dir="ltr">${safe}</span></button>`;
     }
     html += `</div></div>`;
   }
@@ -4367,12 +5209,12 @@ async function renderOutline() {
     // the one currently being edited — keeps the outline visually clean.
     const fileTag = item.file === S.currentFile
       ? ""
-      : `<span class="outline-filetag">${escapeHtml(item.file.split("/").pop())}</span>`;
-    html += `<div class="outline-item" data-line="${item.line}" data-file="${fileAttr}" style="padding-left:${10 + indent}px" title="${escapeHtml(item.title)} (${escapeHtml(item.file)}:${item.line})">`;
-    html += `<span class="outline-label">${escapeHtml(item.title)}</span>`;
+      : `<span class="outline-filetag" dir="ltr">${escapeHtml(item.file.split("/").pop())}</span>`;
+    html += `<button type="button" class="outline-item" data-line="${item.line}" data-file="${fileAttr}" style="padding-inline-start:${10 + indent}px" title="${escapeHtml(item.title)} (${escapeHtml(item.file)}:${item.line})">`;
+    html += `<span class="outline-label" dir="auto">${escapeHtml(item.title)}</span>`;
     html += fileTag;
     html += `<span class="outline-linenum">${item.line}</span>`;
-    html += `</div>`;
+    html += `</button>`;
   }
   treeEl.innerHTML = html;
 
@@ -4423,12 +5265,16 @@ function highlightOutlineActive() {
   let activeEl = null;
   items.forEach((el) => {
     el.classList.remove("active");
+    el.removeAttribute("aria-current");
     // Only items from the currently open file are candidates for cursor-based highlight.
     if (el.dataset.file && el.dataset.file !== S.currentFile) return;
     const ln = parseInt(el.dataset.line, 10);
     if (ln <= cursorLine) activeEl = el;
   });
-  if (activeEl) activeEl.classList.add("active");
+  if (activeEl) {
+    activeEl.classList.add("active");
+    activeEl.setAttribute("aria-current", "location");
+  }
 }
 
 /** Debounce timer for outline refresh triggered by editor changes. */
@@ -4496,8 +5342,10 @@ function _gitFileRow(f, checked) {
   statusSpan.className = `git-status ${cls}`;
   statusSpan.textContent = cls;
   div.appendChild(statusSpan);
-  const nameSpan = document.createElement("span");
+  const nameSpan = document.createElement("button");
+  nameSpan.type = "button";
   nameSpan.className = "git-file-name";
+  nameSpan.dir = "ltr";
   nameSpan.textContent = f.path;
   nameSpan.title = f.path;
   div.appendChild(nameSpan);
@@ -4640,6 +5488,16 @@ function selectGitSourcesOnly() {
 
 // ── Diff pane helpers ──
 
+let _diffRequestSequence = 0;
+let _diffAbortController = null;
+
+function _beginDiffRequest() {
+  const id = ++_diffRequestSequence;
+  if (_diffAbortController) _diffAbortController.abort();
+  _diffAbortController = new AbortController();
+  return { id, controller: _diffAbortController };
+}
+
 /** Open the diff pane in the editor area, hiding the editor container. */
 function _openDiffPane() {
   document.getElementById("editor-container").style.display = "none";
@@ -4648,6 +5506,8 @@ function _openDiffPane() {
 
 /** Close the diff pane and restore the editor container. */
 function closeDiffPane() {
+  _diffRequestSequence += 1;
+  if (_diffAbortController) _diffAbortController.abort();
   document.getElementById("diff-pane").classList.remove("open");
   document.getElementById("editor-container").style.display = "";
   document.querySelectorAll("#git-files .git-file").forEach((el) => el.classList.remove("active"));
@@ -4732,6 +5592,8 @@ function _renderDiffText(diffText, container) {
 }
 
 async function showGitDiff(filePath, activeEl) {
+  const request = _beginDiffRequest();
+  const projectName = S.projectName;
   document.querySelectorAll("#git-files .git-file").forEach((el) => el.classList.remove("active"));
   if (activeEl) activeEl.classList.add("active");
 
@@ -4744,10 +5606,12 @@ async function showGitDiff(filePath, activeEl) {
 
   try {
     const resp = await fetch(
-      `/api/projects/${enc(S.projectName)}/git/diff/${enc(filePath)}?format=json`
+      `/api/projects/${enc(projectName)}/git/diff/${enc(filePath)}?format=json`,
+      { signal: request.controller.signal },
     );
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = await resp.json();
+    if (request.id !== _diffRequestSequence || projectName !== S.projectName) return;
 
     content.innerHTML = "";
 
@@ -4786,8 +5650,9 @@ async function showGitDiff(filePath, activeEl) {
     if (!content.querySelector("table, .diff-no-changes")) {
       content.innerHTML = `<div class="diff-no-changes">${t("diff_no_changes")}</div>`;
     }
-  } catch {
-    content.innerHTML = `<div class="diff-no-changes" style="color:var(--red)">Failed to load diff</div>`;
+  } catch (err) {
+    if (err.name === "AbortError" || request.id !== _diffRequestSequence) return;
+    content.innerHTML = `<div class="diff-no-changes" style="color:var(--red)">${escapeHtml(t("diff_load_failed"))}</div>`;
   }
 }
 
@@ -5086,12 +5951,17 @@ async function deleteBranch(name) {
 
 // ── Worktree management ──
 
+let _worktreeListSequence = 0;
+
 async function refreshWorktrees() {
+  const requestId = ++_worktreeListSequence;
+  const projectName = S.projectName;
   const list = document.getElementById("git-worktree-list");
   list.innerHTML = `<div style="padding:8px 12px;font-size:12px;color:var(--text-dim)">${t("loading")}</div>`;
 
   try {
-    const worktrees = await api("GET", `/api/projects/${enc(S.projectName)}/git/worktrees`);
+    const worktrees = await api("GET", `/api/projects/${enc(projectName)}/git/worktrees`);
+    if (requestId !== _worktreeListSequence || projectName !== S.projectName) return;
     list.innerHTML = "";
 
     if (worktrees.length <= 1) {
@@ -5100,13 +5970,21 @@ async function refreshWorktrees() {
     }
 
     for (const wt of worktrees) {
+      const current = wt.is_current === true;
       const item = document.createElement("div");
-      item.className = "git-worktree-item" + (wt.is_main ? " current" : "");
+      item.className = "git-worktree-item" + (current ? " current" : "");
 
-      const info = document.createElement("div");
-      info.style.cssText = "flex:1;min-width:0";
+      const switchButton = document.createElement("button");
+      switchButton.type = "button";
+      switchButton.className = "git-worktree-switch";
+      switchButton.disabled = current;
+      switchButton.setAttribute("aria-pressed", current ? "true" : "false");
+      switchButton.setAttribute("aria-label", `${t("worktree_switch")}: ${wt.branch}`);
 
-      const topRow = document.createElement("div");
+      const info = document.createElement("span");
+      info.style.cssText = "display:block;flex:1;min-width:0";
+
+      const topRow = document.createElement("span");
       topRow.style.cssText = "display:flex;align-items:center;gap:6px";
 
       const branchSpan = document.createElement("span");
@@ -5128,15 +6006,18 @@ async function refreshWorktrees() {
 
       info.appendChild(topRow);
 
-      const pathSpan = document.createElement("div");
+      const pathSpan = document.createElement("span");
       pathSpan.className = "git-worktree-path";
+      pathSpan.style.display = "block";
       pathSpan.textContent = wt.path;
       pathSpan.title = wt.path;
       info.appendChild(pathSpan);
 
-      item.appendChild(info);
-
-      item.onclick = () => switchWorktree(wt.path);
+      switchButton.appendChild(info);
+      switchButton.onclick = () => {
+        if (!current) switchWorktree(wt.path);
+      };
+      item.appendChild(switchButton);
 
       if (!wt.is_main) {
         const actions = document.createElement("div");
@@ -5151,8 +6032,9 @@ async function refreshWorktrees() {
 
       list.appendChild(item);
     }
-  } catch {
-    list.innerHTML = `<div class="git-worktree-empty">${t("no_worktrees")}</div>`;
+  } catch (err) {
+    if (requestId !== _worktreeListSequence || projectName !== S.projectName) return;
+    list.innerHTML = `<div class="git-worktree-empty">${escapeHtml(err.message)}</div>`;
   }
 }
 
@@ -5192,24 +6074,30 @@ async function switchWorktree(path) {
       dialog.appendChild(btns);
     });
     if (action === "cancel") return;
-    if (action === "save") await saveCurrentFile();
+    if (action === "save") {
+      try {
+        await flushDirtyTabs();
+      } catch (err) {
+        setStatus(err.message, "error");
+        return;
+      }
+    }
     if (action === "discard") S.modified.clear();
   }
 
+  const projectName = S.projectName;
+  const preferredFile = S.currentFile;
+  const preferredMainFile = S.mainFile;
   setStatus(t("worktree_switching"));
   try {
-    const result = await api("POST", `/api/projects/${enc(S.projectName)}/git/worktrees/switch`, { path });
-    if (result.success) {
-      setStatus(t("worktree_switching"), "success");
-      // Reload everything — files, editor, git status
-      await refreshFiles();
-      await refreshGit();
-      if (S.currentFile) {
-        openFile(S.currentFile);
-      }
-    } else {
-      setStatus(result.message || "Switch failed", "error");
+    const result = await api("POST", `/api/projects/${enc(projectName)}/git/worktrees/switch`, { path });
+    if (!result.success) {
+      setStatus(result.message || t("worktree_switch_failed"), "error");
+      return;
     }
+    if (projectName !== S.projectName) return;
+    const opened = await openProject(projectName, { flush: false, preferredFile, preferredMainFile });
+    if (opened) setStatus(t("worktree_switched"), "success");
   } catch (e) {
     setStatus(e.message, "error");
   }
@@ -5351,6 +6239,7 @@ function switchGitSubTab(tabName) {
     const on = b.dataset.gitTab === tabName;
     b.classList.toggle("active", on);
     b.setAttribute("aria-selected", on ? "true" : "false");
+    b.tabIndex = on ? 0 : -1;
   });
   document.getElementById("git-changes-panel").style.display = tabName === "changes" ? "" : "none";
   document.getElementById("git-history-panel").style.display = tabName === "history" ? "" : "none";
@@ -5370,11 +6259,12 @@ async function refreshGitLog() {
       return;
     }
     for (const c of commits) {
-      const entry = document.createElement("div");
+      const entry = document.createElement("button");
+      entry.type = "button";
       entry.className = "git-log-entry";
-      entry.innerHTML = `<div class="git-log-top"><span class="git-log-hash">${escapeHtml(c.hash)}</span><span class="git-log-date">${escapeHtml(new Date(c.date).toLocaleDateString())}</span></div>`
-        + `<div class="git-log-msg">${escapeHtml(c.message)}</div>`
-        + `<div class="git-log-author">${escapeHtml(c.author)}</div>`;
+      entry.innerHTML = `<span class="git-log-top"><span class="git-log-hash" dir="ltr">${escapeHtml(c.hash)}</span><span class="git-log-date">${escapeHtml(formatDate(c.date))}</span></span>`
+        + `<span class="git-log-msg" dir="auto">${escapeHtml(c.message)}</span>`
+        + `<span class="git-log-author" dir="auto">${escapeHtml(c.author)}</span>`;
       entry.onclick = () => showCommitDiff(c.hash);
       list.appendChild(entry);
     }
@@ -5385,20 +6275,29 @@ async function refreshGitLog() {
 
 async function showCommitDiff(hash) {
   if (!S.projectName) return;
+  const request = _beginDiffRequest();
+  const projectName = S.projectName;
   _openDiffPane();
   document.getElementById("diff-title").textContent = hash;
   const content = document.getElementById("diff-content");
   content.innerHTML = `<div class="diff-no-changes">${t("loading")}</div>`;
   try {
-    const resp = await fetch(`/api/projects/${enc(S.projectName)}/git/diff?commit=${encodeURIComponent(hash)}`);
+    const resp = await fetch(
+      `/api/projects/${enc(projectName)}/git/diff?commit=${encodeURIComponent(hash)}`,
+      { signal: request.controller.signal },
+    );
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const text = await resp.text();
+    if (request.id !== _diffRequestSequence || projectName !== S.projectName) return;
+    content.innerHTML = "";
     if (!text.trim()) {
       content.innerHTML = `<div class="diff-no-changes">${t("empty_commit")}</div>`;
       return;
     }
     _renderDiffText(text, content);
   } catch (err) {
-    content.innerHTML = `<div class="diff-no-changes">${escapeHtml(err.message)}</div>`;
+    if (err.name === "AbortError" || request.id !== _diffRequestSequence) return;
+    content.innerHTML = `<div class="diff-no-changes" style="color:var(--red)">${escapeHtml(t("diff_load_failed"))}</div>`;
   }
 }
 
@@ -5776,25 +6675,100 @@ async function submitAuthToken(event) {
   }
 }
 
-/** Load /api/schema and mirror the auth state into the settings panel. */
+function clearApiTokenInput() {
+  const input = document.getElementById("api-token-input");
+  input.value = "";
+  input.type = "password";
+  syncApiAuthSaveState();
+}
+
+function syncApiAuthSaveState() {
+  const toggle = document.getElementById("api-auth-toggle");
+  const input = document.getElementById("api-token-input");
+  document.getElementById("btn-api-auth-save").disabled =
+    toggle.disabled || (toggle.checked && !input.value.trim());
+}
+
+/** Load panel-managed auth state without reading back the token. */
 async function loadApiInfo() {
   const stateEl = document.getElementById("api-auth-state");
+  const toggle = document.getElementById("api-auth-toggle");
   const logout = document.getElementById("btn-api-logout");
   try {
-    const schema = await api("GET", "/api/schema");
-    const required = !!schema.auth_required;
-    if (stateEl) {
-      stateEl.textContent = required ? t("auth_signed_in") : t("auth_none");
-      stateEl.dataset.state = required ? "token" : "none";
-    }
-    if (logout) logout.hidden = !required;
+    const state = await api("GET", "/api/auth/settings");
+    const launchManaged = state.source === "launch";
+    toggle.checked = state.enabled;
+    toggle.disabled = launchManaged;
+    document.getElementById("btn-api-auth-save").disabled = launchManaged;
+    document.getElementById("btn-api-token-generate").disabled = launchManaged;
+    document.getElementById("api-token-input").disabled = launchManaged;
+    stateEl.textContent = launchManaged ? t("api_auth_launch_managed") : t("api_auth_panel_managed");
+    stateEl.dataset.state = state.enabled ? "token" : "none";
+    logout.hidden = !state.enabled;
+    document.getElementById("api-token-row").hidden = launchManaged || !toggle.checked;
+    document.getElementById("api-token-hint").hidden = launchManaged || !toggle.checked;
+    syncApiAuthSaveState();
   } catch (err) {
-    if (stateEl) {
-      stateEl.textContent = err.status === 401 ? t("auth_token_required") : err.message;
-      stateEl.dataset.state = "error";
-    }
-    if (logout) logout.hidden = true;
+    stateEl.textContent = err.status === 401 ? t("auth_token_required") : err.message;
+    stateEl.dataset.state = "error";
+    toggle.disabled = true;
+    logout.hidden = true;
+    syncApiAuthSaveState();
   }
+}
+
+function generateApiToken() {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  const token = btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const input = document.getElementById("api-token-input");
+  input.value = token;
+  input.type = "text";
+  input.focus();
+  input.select();
+  const hint = document.getElementById("api-token-hint");
+  hint.textContent = t("api_token_generated");
+  hint.hidden = false;
+  syncApiAuthSaveState();
+}
+
+async function saveApiAuth() {
+  const toggle = document.getElementById("api-auth-toggle");
+  const input = document.getElementById("api-token-input");
+  const save = document.getElementById("btn-api-auth-save");
+  save.disabled = true;
+  try {
+    await api("PUT", "/api/auth/settings", {
+      enabled: toggle.checked,
+      token: toggle.checked ? input.value : "",
+    });
+    clearApiTokenInput();
+    await loadApiInfo();
+    setStatus(t("saved"), "success");
+  } catch (err) {
+    setStatus(`${t("api_auth_save_failed")}: ${err.message}`, "error");
+  } finally {
+    syncApiAuthSaveState();
+  }
+}
+
+function setupApiAuthPanel() {
+  document.getElementById("api-auth-toggle").addEventListener("change", (event) => {
+    const enabled = event.target.checked;
+    document.getElementById("api-token-row").hidden = !enabled;
+    document.getElementById("api-token-hint").hidden = !enabled;
+    if (enabled) document.getElementById("api-token-input").focus();
+    else clearApiTokenInput();
+    syncApiAuthSaveState();
+  });
+  document.getElementById("api-token-input").addEventListener("input", syncApiAuthSaveState);
+  document.getElementById("btn-api-token-generate").onclick = generateApiToken;
+  document.getElementById("btn-api-auth-save").onclick = saveApiAuth;
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") clearApiTokenInput();
+  });
 }
 
 // ══════════════════════════════════════════
@@ -5806,6 +6780,7 @@ const QO = {
   maxResults: 50,
   mode: "files",   // "files" or "actions"
   projects: [],    // cached project list for the switch-project actions
+  returnFocus: null,
 };
 
 /**
@@ -5875,6 +6850,15 @@ function quickOpenFilter(query) {
 /** Build the command-palette action list for the current app state. */
 function quickOpenActions() {
   const actions = [];
+  const addButtonAction = (id) => {
+    const el = document.getElementById(id);
+    if (!el || el.hidden || el.style.display === "none") return;
+    const label = el.dataset.i18n
+      ? t(el.dataset.i18n)
+      : el.getAttribute("aria-label") || el.title || el.textContent.trim();
+    if (label) actions.push({ label, run: () => el.click() });
+  };
+
   if (S.mode === "multi") {
     for (const p of QO.projects) {
       actions.push({
@@ -5885,11 +6869,13 @@ function quickOpenActions() {
     }
     actions.push({ label: t("action_home"), run: () => goHome() });
   }
+
+  ["btn-open-folder", "btn-new-project", "btn-view-grid", "btn-view-list"].forEach(addButtonAction);
+
   if (S.projectName) {
     actions.push({
       label: t("action_toggle_pdf"),
       run: () => {
-        // On mobile the layout switcher is desktop-only; toggle the pane.
         if (MOBILE_QUERY.matches) {
           setMobilePane(S.mobilePane === "pdf" ? "editor" : "pdf");
         } else {
@@ -5901,6 +6887,23 @@ function quickOpenActions() {
     actions.push({ label: t("action_compile"), run: () => compile() });
     actions.push({ label: t("action_toggle_sidebar"), run: () => toggleSidebar() });
     actions.push({ label: t("action_copy_link"), run: () => copyDeepLink() });
+
+    // Expose the same controls from the palette, including actions relocated
+    // into overflow menus. IDs keep this list independent of visual placement.
+    [
+      "btn-save", "btn-clean", "btn-export-zip",
+      "tab-files", "tab-git", "tab-search", "tab-outline",
+      "btn-artifact-toggle", "btn-collapse-all", "btn-search-file",
+      "btn-upload-file", "btn-new-folder", "btn-new-file",
+      "git-tab-changes", "git-tab-history", "git-tab-versions",
+      "git-branch-btn", "btn-git-refresh", "btn-git-create-branch",
+      "btn-git-select-sources", "btn-git-commit-selected", "btn-git-push",
+      "btn-git-ignore-artifacts", "btn-git-add-worktree",
+      "btn-locate-file", "btn-close-file", "btn-diff-refresh", "btn-diff-close",
+      "btn-pdf-prev", "btn-pdf-next", "btn-pdf-zoom-out", "btn-pdf-zoom-in",
+      "btn-pdf-zoom-fit", "btn-pdf-zoom-comfort", "btn-pdf-refresh", "btn-pdf-search",
+      "btn-wordcount", "btn-shortcuts",
+    ].forEach(addButtonAction);
   }
   actions.push({
     label: t("action_settings"),
@@ -6010,6 +7013,12 @@ function openQuickOpen(prefix = "") {
   const overlay = document.getElementById("quick-open-overlay");
   const input = document.getElementById("quick-open-input");
   if (!overlay || !input) return;
+  const active = document.activeElement;
+  const menu = active?.closest(".overflow-menu");
+  QO.returnFocus = menu
+    ? document.getElementById(menu.id === "toolbar-more-menu" ? "btn-toolbar-more" : "btn-project-more")
+    : active;
+  closeOverflowMenus();
   // Show and focus synchronously: a fetch before this point would send the
   // first keystrokes into the editor.
   input.value = prefix;
@@ -6035,6 +7044,9 @@ function closeQuickOpen() {
   input.blur();
   input.setAttribute("aria-expanded", "false");
   input.removeAttribute("aria-activedescendant");
+  const returnFocus = QO.returnFocus;
+  QO.returnFocus = null;
+  if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
 }
 
 function quickOpenPick(idx) {
@@ -6218,6 +7230,7 @@ function openContextSearch() {
     openSidebarSearch();
   } else if (S.editorView) {
     openSearchPanel(S.editorView);
+    localizeCodeMirrorSearch();
   } else if (S.pdfDoc) {
     openPdfSearch();
   }
@@ -6254,7 +7267,10 @@ function setupKeybindings() {
     if (matchesKeybinding(e, "toggle_sidebar")) { e.preventDefault(); toggleSidebar(); return; }
     if (matchesKeybinding(e, "replace")) {
       e.preventDefault();
-      if (S.editorView) openSearchPanel(S.editorView);
+      if (S.editorView) {
+        openSearchPanel(S.editorView);
+        localizeCodeMirrorSearch();
+      }
       return;
     }
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "p") {
@@ -6283,31 +7299,45 @@ function setupKeybindings() {
 // ══════════════════════════════════════════
 // Wire up buttons
 // ══════════════════════════════════════════
-/** Best-effort synchronous save of every dirty tab before leaving a project. */
-function flushDirtyTabs() {
+/** Save every dirty tab and report failure instead of losing edits. */
+async function flushDirtyTabs() {
   if (!S.projectName) return;
+  const projectName = S.projectName;
+  const saves = [];
   for (const path of S.tabs) {
-    if (S.modified.has(path)) {
-      const entry = S.editors.get(path);
-      if (entry && entry.view) {
-        const content = entry.view.state.doc.toString();
-        api("PUT", `/api/projects/${enc(S.projectName)}/files/${enc(path)}`, { content }).catch(() => {});
-      }
-    }
+    if (!S.modified.has(path)) continue;
+    const entry = S.editors.get(path);
+    if (!entry?.view) continue;
+    const content = entry.view.state.doc.toString();
+    saves.push(
+      api("PUT", `/api/projects/${enc(projectName)}/files/${enc(path)}`, { content })
+        .then(() => {
+          if (projectName === S.projectName) S.modified.delete(path);
+        }),
+    );
   }
+  await Promise.all(saves);
 }
 
 /**
  * Return to the project list. In multi mode, flush every dirty tab first so
  * an edit made inside the autosave window is not lost.
  */
-function goHome() {
+async function goHome() {
   if (S.mode === "multi") {
-    flushDirtyTabs();
+    try {
+      await flushDirtyTabs();
+    } catch (err) {
+      setStatus(err.message, "error");
+      return;
+    }
     closeAllTabs();
     S.modified.clear();
     S.projectName = null;
-    document.getElementById("project-name").textContent = "\u2014";
+    releasePdf();
+    const projectTitle = document.getElementById("project-name");
+    projectTitle.textContent = "\u2014";
+    projectTitle.disabled = true;
     showProjectList();
   }
 }
@@ -6322,6 +7352,11 @@ function syncHomeButton() {
 // an explicit way back to the project list. Same handler as the wordmark.
 document.getElementById("btn-home-mobile").onclick = goHome;
 document.getElementById("btn-home").onclick = goHome;
+document.getElementById("project-name").onclick = () => {
+  if (S.mode === "multi" && S.projectName) {
+    showRenameProjectModal(S.projectName, { stayInProject: true });
+  }
+};
 document.getElementById("btn-compile").onclick = compile;
 document.getElementById("btn-clean").onclick = doClean;
 document.getElementById("btn-export-zip").onclick = () => {
@@ -6366,6 +7401,16 @@ document.getElementById("tab-files").onclick = () => switchSidebarTab("files");
 document.getElementById("tab-git").onclick = () => switchSidebarTab("git");
 document.getElementById("tab-search").onclick = () => switchSidebarTab("search");
 document.getElementById("tab-outline").onclick = () => switchSidebarTab("outline");
+setupTabKeyboard(
+  document.querySelector(".sidebar-tabs"),
+  ".sidebar-tab",
+  (tab) => switchSidebarTab(tab.dataset.tab, false),
+);
+setupTabKeyboard(
+  document.querySelector(".git-sub-tabs"),
+  ".git-sub-tab",
+  (tab) => switchGitSubTab(tab.dataset.gitTab),
+);
 
 // Search input wiring
 document.getElementById("project-search-input").addEventListener("input", (e) => {
@@ -6382,7 +7427,13 @@ document.getElementById("search-case-cb").addEventListener("change", () => {
 });
 document.getElementById("search-results").addEventListener("click", (e) => {
   const header = e.target.closest(".search-file-header[data-toggle]");
-  if (header) { const body = header.nextElementSibling; body.style.display = body.style.display === "none" ? "" : "none"; return; }
+  if (header) {
+    const body = header.nextElementSibling;
+    const open = body.style.display === "none";
+    body.style.display = open ? "" : "none";
+    header.setAttribute("aria-expanded", open ? "true" : "false");
+    return;
+  }
   const match = e.target.closest(".search-match[data-file]");
   if (match) openFileAtLine(match.dataset.file, parseInt(match.dataset.line, 10));
 });
@@ -6404,7 +7455,6 @@ document.getElementById("log-header").onclick = toggleLog;
 document.querySelectorAll(".layout-btn").forEach(btn => {
   btn.addEventListener("click", () => setLayout(btn.dataset.layout));
 });
-document.getElementById("btn-sidebar-toggle").addEventListener("click", toggleSidebar);
 document.getElementById("btn-sidebar-status-toggle").addEventListener("click", toggleSidebar);
 document.getElementById("btn-pdf-refresh").onclick = async () => {
   if (S.projectName) {
@@ -6422,10 +7472,14 @@ document.getElementById("btn-pdf-zoom-out").onclick = () => { S.pdfZoom = Math.m
 document.getElementById("btn-pdf-zoom-fit").onclick = () => { S.pdfZoom = 1.0; updateZoomLabel(); renderPDF(); };
 document.getElementById("btn-pdf-zoom-comfort").onclick = () => {
   const container = document.getElementById("pdf-container");
-  if (!container || !S.pdfDoc) return;
-  const containerWidth = container.clientWidth - 40;
-  const comfortWidth = Math.min(containerWidth, 800);
-  S.pdfZoom = comfortWidth / containerWidth;
+  const probe = document.getElementById("pdf-physical-probe");
+  if (!container || !probe || !S.pdfDoc) return;
+  // CSS absolute units include browser/OS display scaling. devicePixelRatio
+  // describes raster density, not physical DPI, so it must not set reading width.
+  const availableWidth = container.clientWidth - 40;
+  const comfortWidth = Math.min(availableWidth, probe.getBoundingClientRect().width);
+  if (availableWidth <= 0 || comfortWidth <= 0) return;
+  S.pdfZoom = Math.max(0.25, Math.min(5, comfortWidth / availableWidth));
   updateZoomLabel();
   renderPDF();
 };
@@ -6525,9 +7579,11 @@ window.addEventListener("focus", () => {
   const resizeSidebar = document.getElementById("resize-sidebar");
   const resizePdf = document.getElementById("resize-pdf");
 
-  // Restore saved widths
-  const savedSidebarW = localStorage.getItem("tinyleaf-sidebar-width");
-  if (savedSidebarW) sidebar.style.width = savedSidebarW + "px";
+  // Restore saved widths, keeping enough room for the rail and panel header.
+  const savedSidebarW = Number(localStorage.getItem("tinyleaf-sidebar-width"));
+  if (Number.isFinite(savedSidebarW) && savedSidebarW > 0) {
+    sidebar.style.width = Math.max(240, Math.min(560, savedSidebarW)) + "px";
+  }
 
   const savedPdfW = localStorage.getItem("tinyleaf-pdf-width");
   if (savedPdfW) pdfPane.style.flex = "0 0 " + savedPdfW + "px";
@@ -6535,10 +7591,8 @@ window.addEventListener("focus", () => {
   // Restore layout preset first, then honor individual sidebar toggle
   const savedLayout = localStorage.getItem("tinyleaf-layout") || "split";
   setLayout(savedLayout);
-  if (savedLayout !== "pdf" && localStorage.getItem("tinyleaf-sidebar-collapsed") === "1") {
-    sidebar.classList.add("collapsed");
-    resizeSidebar.classList.add("hidden");
-    document.getElementById("editor-view").classList.add("sidebar-collapsed");
+  if (localStorage.getItem("tinyleaf-sidebar-collapsed") === "1") {
+    setSidebarCollapsed(true);
   }
 
   function setupResize(handle, target, applySizeFn, storageKey, min, max, invert) {
@@ -6553,7 +7607,8 @@ window.addEventListener("focus", () => {
         const delta = invert ? (startX - e2.clientX) : (e2.clientX - startX);
         let newSize = Math.max(min, Math.min(max, startSize + delta));
         applySizeFn(newSize);
-        target.classList.remove("collapsed");
+        if (target === sidebar) setSidebarCollapsed(false);
+        else target.classList.remove("collapsed");
         localStorage.setItem(storageKey.replace("-width", "-collapsed"), "0");
         localStorage.setItem(storageKey, Math.round(newSize));
       }
@@ -6569,6 +7624,10 @@ window.addEventListener("focus", () => {
     });
     // Double-click to toggle collapse
     handle.addEventListener("dblclick", () => {
+      if (target === sidebar) {
+        toggleSidebar();
+        return;
+      }
       target.classList.toggle("collapsed");
       const key = storageKey.replace("-width", "-collapsed");
       localStorage.setItem(key, target.classList.contains("collapsed") ? "1" : "0");
@@ -6578,7 +7637,7 @@ window.addEventListener("focus", () => {
   setupResize(
     resizeSidebar, sidebar,
     (w) => { sidebar.style.width = w + "px"; },
-    "tinyleaf-sidebar-width", 150, 500, false
+    "tinyleaf-sidebar-width", 240, 560, false
   );
 
   setupResize(

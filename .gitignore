@@ -4,6 +4,8 @@ __pycache__/
 *.egg-info/
 dist/
 build/
+_nuitka_entry.py
+/src/tinyleaf/static/vendor/
 *.egg
 .eggs/
 *.log

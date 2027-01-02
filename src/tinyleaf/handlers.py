@@ -44,7 +44,11 @@ def _get_project_dir(config, name):
     if config["mode"] == "single":
         return config["project_path"]
 
-    project_dir = registry.get_project_path(config["config_dir"], name)
+    override = config.get("project_overrides", {}).get(name)
+    if override:
+        project_dir = override
+    else:
+        project_dir = registry.get_project_path(config["config_dir"], name)
     if not project_dir:
         abort(404, f"Project not found: {name}")
     if not os.path.isdir(project_dir):
@@ -138,12 +142,16 @@ def _ensure_within_project(project_dir, file_path):
 def handle_get_mode(config):
     from tinyleaf import __version__
 
-    return {
+    result = {
         "mode": config["mode"],
         "docker": config["use_docker"],
         "image": config["docker_image"],
         "version": __version__,
     }
+    if config["mode"] == "single" and config.get("project_path"):
+        # Avoid a second /api/projects round trip during single-project startup.
+        result["project"] = {"name": os.path.basename(config["project_path"])}
+    return result
 
 
 # ── Docker ──
@@ -293,8 +301,12 @@ def handle_list_projects(config):
         )
 
     projects = registry.list_projects(config["config_dir"])
+    overrides = config.get("project_overrides", {})
     for p in projects:
-        p["git"] = git_ops.has_git(p["path"]) if p["exists"] else False
+        active_path = overrides.get(p["name"], p["path"])
+        p["path"] = active_path
+        p["exists"] = os.path.isdir(active_path)
+        p["git"] = git_ops.has_git(active_path) if p["exists"] else False
     return JSONResponse(projects)
 
 
@@ -355,11 +367,14 @@ def handle_delete_project(body, config, name):
         abort(400, "Cannot delete project in single mode")
 
     delete_files = body.get("delete_files", False)
+    if delete_files and config.get("project_overrides", {}).get(name):
+        abort(400, "Cannot delete files while a worktree override is active")
 
     try:
         registry.unregister_project(config["config_dir"], name, delete_files=delete_files)
     except KeyError:
         abort(404, f"Project not found: {name}")
+    config.get("project_overrides", {}).pop(name, None)
 
     return {"deleted": name, "files_deleted": delete_files}
 
@@ -379,6 +394,9 @@ def handle_rename_project(body, config, name):
     except ValueError as e:
         abort(400, str(e))
 
+    overrides = config.get("project_overrides", {})
+    if name in overrides:
+        overrides[new_name] = overrides.pop(name)
     return {"old_name": name, "new_name": new_name}
 
 
@@ -658,14 +676,18 @@ def handle_search_filesystem(query_params, config):
 
 def handle_vendor_status(config):
     config_dir = config.get("config_dir")
-    if not config_dir:
+    vendor_dir = os.path.join(config_dir, "vendor") if config_dir else None
+    bundle_dir = vendor.bundled_vendor_dir()
+    bundle_ready = vendor.is_vendor_ready(bundle_dir)
+    ready = vendor.is_vendor_available(config_dir)
+    if not config_dir and not ready:
         return {"ready": False, "reason": "single mode"}
-    vendor_dir = os.path.join(config_dir, "vendor")
-    manifest = vendor.get_manifest(vendor_dir)
-    proxy = vendor.load_proxy(config_dir) or ""
-    # A manifest is written even when some downloads failed, so its presence
-    # alone does not mean every module exists on disk.
-    result = {"ready": vendor.is_vendor_ready(vendor_dir), "proxy": proxy}
+
+    proxy = vendor.load_proxy(config_dir) or "" if config_dir else ""
+    result = {"ready": ready, "proxy": proxy, "bundled": bundle_ready}
+    manifest = vendor.get_manifest(vendor_dir) if vendor_dir else None
+    if not manifest:
+        manifest = vendor.get_manifest(bundle_dir)
     if manifest:
         result["manifest"] = manifest
     return result
@@ -1280,7 +1302,7 @@ def handle_synctex_forward(query_params, config, name):
 
 # ── Clean ──
 
-_CLEAN_EXTENSIONS = git_ops.ARTIFACT_EXTENSIONS
+_CLEAN_EXTENSIONS = git_ops.ARTIFACT_EXTENSIONS - {".synctex.gz"}
 
 
 def handle_clean(config, name):
@@ -1778,7 +1800,11 @@ def handle_git_log(config, name):
 
 def handle_git_worktree_list(config, name):
     project_dir = _get_project_dir(config, name)
-    return JSONResponse(git_ops.worktree_list(project_dir))
+    worktrees = git_ops.worktree_list(project_dir)
+    active_path = os.path.realpath(project_dir)
+    for worktree in worktrees:
+        worktree["is_current"] = os.path.realpath(worktree["path"]) == active_path
+    return JSONResponse(worktrees)
 
 
 def handle_git_worktree_add(body, config, name):
@@ -1806,14 +1832,12 @@ def handle_git_worktree_remove(body, config, name):
 
 
 def handle_git_worktree_switch(body, config, name):
-    """Switch the active project to a different worktree path.
+    """Switch the active worktree for this server session only.
 
-    Only supported in single-project mode. The change is ephemeral —
-    on server restart, project_path reverts to the original value.
+    Multi-project overrides live in memory and never modify the project
+    registry. The target must belong to the current repository's worktrees.
     """
-    if config["mode"] != "single":
-        abort(400, "Worktree switch is only supported in single-project mode")
-
+    project_dir = _get_project_dir(config, name)
     path = body.get("path", "").strip()
     if not path:
         abort(400, "Worktree path required")
@@ -1822,5 +1846,15 @@ def handle_git_worktree_switch(body, config, name):
     if not git_ops.has_git(path):
         abort(400, f"Not a git repository or worktree: {path}")
 
-    config["project_path"] = path
-    return {"success": True, "path": path}
+    allowed = {
+        os.path.realpath(worktree["path"]) for worktree in git_ops.worktree_list(project_dir)
+    }
+    resolved = os.path.realpath(path)
+    if resolved not in allowed:
+        abort(400, "Target is not a worktree of the current project")
+
+    if config["mode"] == "single":
+        config["project_path"] = resolved
+    else:
+        config.setdefault("project_overrides", {})[name] = resolved
+    return {"success": True, "path": resolved}

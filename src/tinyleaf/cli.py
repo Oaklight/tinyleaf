@@ -4,22 +4,18 @@ import argparse
 import json
 import logging
 import os
-import re
 import shutil
 import socket
 import sys
 import webbrowser
+from urllib.parse import urlsplit
 
-from tinyleaf import __version__, registry
+from tinyleaf import __version__, auth, connectivity, registry
 from tinyleaf.server import run_server
 
 DEFAULT_CONFIG_DIR = os.path.join(os.path.expanduser("~"), ".config", "tinyleaf")
 DEFAULT_PORT = 14159
 DEFAULT_HOST = "127.0.0.1"
-
-# hmac.compare_digest rejects non-ASCII str values, and very short tokens are
-# not worth the ceremony.
-_TOKEN_RE = re.compile(r"[A-Za-z0-9._~+/=-]{16,}")
 
 _LOG_LEVELS = {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}
 
@@ -137,16 +133,8 @@ def _auth_policy_error(host: str, token: str, insecure_no_auth: bool) -> str | N
 
 
 def _validate_token(token: str) -> str | None:
-    """Return an error when a token is unsafe or too short, else None.
-
-    ``hmac.compare_digest`` raises ``TypeError`` for non-ASCII strings, so
-    token values must stay ASCII. Sixteen characters is the minimum.
-    """
-    if not token:
-        return None
-    if _TOKEN_RE.fullmatch(token):
-        return None
-    return "invalid API token: use at least 16 ASCII characters from A-Z a-z 0-9 . _ ~ + / = -"
+    """Backward-compatible wrapper around the shared token validator."""
+    return auth.validate_token(token)
 
 
 def _resolve_port(host: str, port: int) -> int:
@@ -258,6 +246,25 @@ def main():
         help="Reject every mutating API request",
     )
     parser.add_argument(
+        "--public-profile",
+        action="store_true",
+        help="Require authenticated HTTPS ingress and protect UI/static assets",
+    )
+    parser.add_argument(
+        "--connectivity",
+        choices=["reverse-tunnel"],
+        help="Externally managed ingress type for --public-profile",
+    )
+    parser.add_argument(
+        "--public-origin",
+        help="HTTPS origin of the externally managed ingress",
+    )
+    parser.add_argument(
+        "--ingress-port",
+        type=int,
+        help="Loopback port for the reverse relay (0 assigns a free port)",
+    )
+    parser.add_argument(
         "--insecure-no-auth",
         action="store_true",
         help="Allow a non-loopback bind without a token (not recommended)",
@@ -328,6 +335,13 @@ def main():
 
     args = parser.parse_args()
 
+    if not args.public_profile and (
+        args.connectivity or args.public_origin or args.ingress_port is not None
+    ):
+        parser.error("--connectivity, --public-origin, and --ingress-port require --public-profile")
+    if args.public_profile and not args.connectivity:
+        parser.error("--public-profile requires --connectivity reverse-tunnel")
+
     if args.version:
         _print_version()
         sys.exit(0)
@@ -369,22 +383,44 @@ def main():
             print("Error: --token-file is empty", file=sys.stderr)
             sys.exit(1)
 
-    token_error = _validate_token(token)
-    if token_error:
-        print(f"Error: {token_error}", file=sys.stderr)
-        sys.exit(1)
-
-    policy_error = _auth_policy_error(args.host, token, args.insecure_no_auth)
-    if policy_error:
-        print(f"Error: {policy_error}", file=sys.stderr)
-        sys.exit(1)
-
     # Validate
     if args.project_path and args.projects_dir:
         parser.error("Cannot specify both project_path and --projects-dir")
 
     config_dir = os.path.abspath(args.config_dir)
     registry.ensure_config_dir(config_dir)
+    try:
+        token, token_source = auth.resolve_token(config_dir, token)
+    except ValueError as exc:
+        print(
+            f"Error: {exc}; fix or remove {os.path.join(config_dir, auth.AUTH_FILE)}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    token_error = _validate_token(token)
+    if token_error:
+        print(f"Error: {token_error}", file=sys.stderr)
+        sys.exit(1)
+    policy_error = _auth_policy_error(args.host, token, args.insecure_no_auth)
+    if policy_error:
+        print(f"Error: {policy_error}", file=sys.stderr)
+        sys.exit(1)
+    exposure = None
+    if args.public_profile:
+        try:
+            provider = connectivity.validate_public_profile(
+                args.host,
+                port,
+                args.public_origin,
+                token_source,
+                args.insecure_no_auth,
+                args.connectivity,
+                args.ingress_port,
+            )
+            exposure = provider.start()
+        except connectivity.ConnectivityError as exc:
+            print(f"Error: {exc}", file=sys.stderr)
+            sys.exit(1)
 
     # Determine mode
     if args.project_path:
@@ -412,7 +448,7 @@ def main():
     from tinyleaf import vendor
 
     vendor_dir = os.path.join(config_dir, "vendor")
-    if not vendor.is_vendor_ready(vendor_dir):
+    if not vendor.is_vendor_available(config_dir):
         proxy = vendor.load_proxy(config_dir)
         if proxy:
             print(f"  Using proxy: {proxy}", file=sys.stderr)
@@ -452,6 +488,10 @@ def main():
             print(f"Error: --browse-root is not a directory: {root}", file=sys.stderr)
             sys.exit(1)
 
+    allowed_hosts = list(args.allowed_host or [])
+    if exposure:
+        allowed_hosts.append(urlsplit(exposure.public_origin).netloc)
+
     config = {
         "mode": mode,
         "project_path": project_path,
@@ -464,7 +504,12 @@ def main():
         "ssl_key": args.ssl_key,
         "browse_roots": browse_roots,
         "token": token,
-        "allowed_hosts": args.allowed_host or [],
+        "token_source": token_source,
+        "allow_insecure": args.insecure_no_auth,
+        "public_profile": args.public_profile,
+        "public_origin": exposure.public_origin if exposure else None,
+        "connectivity": exposure,
+        "allowed_hosts": allowed_hosts,
         "read_only": args.read_only,
     }
 
@@ -522,12 +567,14 @@ def main():
             print("  Read-only: yes")
         print(f"  URL:      {url}")
 
-    if not (args.no_browser or args.json or args.print_url):
+    if not (args.no_browser or args.json or args.print_url or exposure):
         webbrowser.open(url)
 
     try:
         run_server(config)
     finally:
+        if exposure:
+            provider.close()
         if args.pid_file:
             _remove_pid_file(args.pid_file)
 
