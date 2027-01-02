@@ -12,10 +12,74 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0](https://github.com/Oaklight/tinyleaf/releases/tag/v0.10.0) - 2027-01-02
+
+### Added
+
+- Selectable PDF text layer with accent-colored highlights and copy support (#149)
+- Editable project titles, session-local worktree switching, and current-worktree state (#150)
+- Panel-managed API authentication with owner-only atomic token storage, launch-token precedence, and per-client throttling (#150)
+- Opt-in public profile with default-deny assets, a dedicated login page, exact Origin checks, Secure cookies, HSTS, and an optional bounded loopback TCP relay; no public tunnel is created by default (#150)
+
+### Changed
+
+- Redesigned sidebar, buttons, search fields, settings swatches, project dashboard, and compile/PDF controls with keyboard and mobile support (#150)
+- Lazy-load tabs, language modules, PDF pages, and PDF text extraction; bundle vendor modules and Jost fonts at build time (#150)
+- Cache Docker image and `latexmk` probe results, reuse intermediate files, and run BibTeX/engine reruns only when needed (#149)
+- Preserve SyncTeX data during cleaning, normalize worktree paths, and add forward/reverse destination highlights (#150)
+
+### Fixed
+
+- Correct editor range-selection and cursor colors (#149)
+- Make diff loading race-safe (#150)
+- Include `login.html` in native and musl Nuitka data manifests, with regression coverage (#151)
+
+Release asset hotfix: the `v0.10.0` tag moved from `9d8e0c6` to `d832d7c`; all six binary assets were rebuilt and replaced after verification. Wheel, sdist, and their attestations are unchanged.
+
+## [0.9.0](https://github.com/Oaklight/tinyleaf/releases/tag/v0.9.0) - 2026-12-21
+
+### Added
+
+- Searchable folder picker with an editable path bar, breadcrumbs, hidden-folder toggle, bounded folder search, and one-click Open Folder registration (#145)
+
+### Changed
+
+- Rewrite both READMEs with centered headers, CDN assets, and current 0.8.x usage (#139)
+- Always render PDFs at `devicePixelRatio` and remove the redundant HD/Fast toggle (#143)
+- Update vendored `httpserver` from 0.7.2 to 0.9.1 (#134)
+
+### Fixed
+
+- Resolve `texcount` included files relative to the main file's directory (#142)
+- Open the compile log only on failure; successful and cancelled compiles leave it closed (#144)
+
+### Internal
+
+- Pin Nuitka to 4.3.5 for musl binary builds to avoid Alpine `ldd` failures (#140)
+- Fix the shell continuation in the follow-up musl Nuitka pin (#141)
+
+## [0.8.2](https://github.com/Oaklight/tinyleaf/releases/tag/v0.8.2) - 2026-12-17
+
+### Fixed
+
+- Restore compact native checkboxes, sidebar and compile-log scrolling, breadcrumb copy-link sizing, and statusbar layout (#138)
+
+## [0.8.1](https://github.com/Oaklight/tinyleaf/releases/tag/v0.8.1) - 2026-12-17
+
+### Fixed
+
+- Skip file-tree entries that vanish during scanning and align sidebar/editor monospace fonts (#137)
+
+### Internal
+
+- Guard zerodep updates against version downgrades and report skipped modules and version discrepancies (#135)
+- Harden zerodep guard schema and dependency verification, and prevent scheduled/manual runs from racing (#136)
+
 ## [0.8.0](https://github.com/Oaklight/tinyleaf/releases/tag/v0.8.0) - 2026-11-17
 
 ### Added
 
+- Parallel vendor JS downloads with SHA-256 incremental caching, skipping unchanged files (#77)
 - Token authentication (`--token` / `TINYLEAF_TOKEN`, `--token-file`), optional read-only mode (`--read-only`), and a host allow-list (`--allowed-host`) with DNS-rebinding protection (#122)
 - `POST /api/auth/logout` to clear the session cookie (#129)
 - Structured JSON errors with stable codes and request IDs, security headers, and `GET /api/health`, `/api/version`, and `/api/schema` metadata routes (#121)
@@ -42,6 +106,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Update vendored `httpserver` to 0.7.2 (#98)
 - Install the Docker CLI in the image and drop the unused compose service (#99)
 - Run pytest in CI and make `make test` work on a fresh checkout (#100)
+
+### Internal
+
+- Add the shared GitHub label taxonomy as `.github/labels.yml` (#78)
 
 ### Fixed
 
