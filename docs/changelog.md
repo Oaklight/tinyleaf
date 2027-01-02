@@ -12,10 +12,74 @@ hide:
 
 ## [Unreleased]
 
+## [0.10.0](https://github.com/Oaklight/tinyleaf/releases/tag/v0.10.0) - 2027-01-02
+
+### 新增
+
+- PDF 文本层支持选中、强调色高亮和复制（#149）
+- 可编辑项目标题、会话内 worktree 切换及当前 worktree 状态（#150）
+- 面板管理的 API 认证，包含仅所有者可写的原子 token 存储、启动 token 优先级及每客户端限流（#150）
+- 可选公开 profile：默认拒绝资产访问、独立登录页、精确 Origin 检查、Secure Cookie、HSTS 及可选的有限回环 TCP 中继；默认不创建公网隧道（#150）
+
+### 变更
+
+- 重设计侧边栏、按钮、搜索框、设置色板、项目仪表盘及编译/PDF 控件，支持键盘和移动设备（#150）
+- 按需加载标签页、语言模块、PDF 页面及文本提取；构建时打包 vendor 模块和 Jost 字体（#150）
+- 缓存 Docker 镜像和 `latexmk` 探测结果，复用中间文件，仅在需要时运行 BibTeX/引擎（#149）
+- 清理时保留 SyncTeX 数据，规范化 worktree 路径，添加正向/反向目标高亮（#150）
+
+### 修复
+
+- 修正编辑器范围选择和光标颜色（#149）
+- 消除 diff 加载竞态（#150）
+- native 和 musl Nuitka 数据清单加入 `login.html`，并添加回归测试（#151）
+
+发布资源热修复：`v0.10.0` tag 从 `9d8e0c6` 移至 `d832d7c`；六个二进制资源均已重新构建并在验证后替换。Wheel、sdist 及其 attestations 不变。
+
+## [0.9.0](https://github.com/Oaklight/tinyleaf/releases/tag/v0.9.0) - 2026-12-21
+
+### 新增
+
+- 可搜索文件夹选择器，支持 editable path bar、breadcrumbs、隐藏文件夹切换、有界文件夹搜索及一键 Open Folder 注册（#145）
+
+### 变更
+
+- 重写两个 README，使用居中 header、CDN 资源及当前 0.8.x 用法（#139）
+- PDF 始终按 `devicePixelRatio` 渲染，移除冗余的 HD/Fast 开关（#143）
+- vendored `httpserver` 从 0.7.2 更新至 0.9.1（#134）
+
+### 修复
+
+- `texcount` 相对于主文件所在目录解析被包含文件（#142）
+- 仅在编译失败时打开编译日志；成功和取消的编译保持面板关闭（#144）
+
+### 内部
+
+- musl 二进制构建固定 Nuitka 4.3.5，避免 Alpine `ldd` 失败（#140）
+- 修复后续 musl Nuitka 固定中的 shell continuation（#141）
+
+## [0.8.2](https://github.com/Oaklight/tinyleaf/releases/tag/v0.8.2) - 2026-12-17
+
+### 修复
+
+- 恢复紧凑的原生复选框、侧边栏和编译日志滚动、breadcrumb 复制链接尺寸及状态栏布局（#138）
+
+## [0.8.1](https://github.com/Oaklight/tinyleaf/releases/tag/v0.8.1) - 2026-12-17
+
+### 修复
+
+- 扫描时跳过已消失的文件树条目，统一侧边栏/编辑器等宽字体（#137）
+
+### 内部
+
+- 防止 zerodep 更新降级，并报告跳过的模块及版本差异（#135）
+- 加固 zerodep guard 的 schema 和依赖验证，防止定时/手动运行竞争（#136）
+
 ## [0.8.0](https://github.com/Oaklight/tinyleaf/releases/tag/v0.8.0) - 2026-11-17
 
 ### 新增
 
+- 并行下载 vendor JS 模块，并通过 SHA-256 清单增量缓存，跳过未变化文件（#77）
 - Token 认证（`--token` / `TINYLEAF_TOKEN`、`--token-file`）、可选只读模式（`--read-only`）和主机白名单（`--allowed-host`），带 DNS 重绑定防护（#122）
 - `POST /api/auth/logout` 端点，用于清除会话 Cookie（#129）
 - 结构化 JSON 错误（稳定错误码、请求 ID）、安全响应头，以及 `GET /api/health`、`/api/version`、`/api/schema` 元数据端点（#121）
@@ -42,6 +106,10 @@ hide:
 - vendored `httpserver` 更新到 0.7.2（#98）
 - Docker 镜像安装 Docker CLI，移除未使用的 compose 服务（#99）
 - CI 增加 pytest job，`make test` 可在全新 checkout 中运行（#100）
+
+### 内部
+
+- 将 GitHub 标签分类写入 `.github/labels.yml`，便于审查和跟踪漂移（#78）
 
 ### 修复
 
