@@ -12,7 +12,8 @@ WORKDIR /app
 COPY pyproject.toml .
 COPY src/ src/
 
-RUN pip install --no-cache-dir .
+RUN PYTHONPATH=src python -c 'from tinyleaf.vendor import download_vendor; download_vendor("src/tinyleaf/static/vendor")' \
+    && pip install --no-cache-dir .
 
 EXPOSE 14159
 

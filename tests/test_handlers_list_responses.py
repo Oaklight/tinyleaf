@@ -24,6 +24,30 @@ def test_list_projects_single_returns_json_array(tmp_path):
     assert data[0]["name"] == tmp_path.name
 
 
+def test_mode_single_includes_project_to_avoid_startup_round_trip(tmp_path):
+    config = {
+        "mode": "single",
+        "project_path": str(tmp_path),
+        "use_docker": False,
+        "docker_image": "example",
+    }
+
+    result = handlers.handle_get_mode(config)
+
+    assert result["project"] == {"name": tmp_path.name}
+
+
+def test_mode_multi_does_not_include_single_project(tmp_path):
+    config = {
+        "mode": "multi",
+        "project_path": str(tmp_path),
+        "use_docker": False,
+        "docker_image": "example",
+    }
+
+    assert "project" not in handlers.handle_get_mode(config)
+
+
 def test_list_files_returns_json_array(tmp_path):
     (tmp_path / "main.tex").write_text("x", encoding="utf-8")
     config = {"mode": "single", "project_path": str(tmp_path)}

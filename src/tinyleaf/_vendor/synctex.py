@@ -33,6 +33,7 @@ Copyright (c) 2026 Peng Ding. MIT License.
 from __future__ import annotations
 
 import gzip
+import posixpath
 import re
 from dataclasses import dataclass, field
 
@@ -168,6 +169,7 @@ def forward_search(
         position is found.
     """
     # Reverse-lookup: find all tags that map to this file
+    file = _clean_path(file, strip_prefix="")
     tags = {tag for tag, path in data.inputs.items() if path == file}
     if not tags:
         return None
@@ -201,8 +203,18 @@ def forward_search(
     # Convert scaled points back to PDF points
     pdf_x = (best_box.x - data.x_offset) * scale / _BP_TO_SP
     pdf_y = (best_box.y - data.y_offset) * scale / _BP_TO_SP
+    pdf_width = best_box.width * scale / _BP_TO_SP
+    pdf_height = best_box.height * scale / _BP_TO_SP
+    pdf_depth = best_box.depth * scale / _BP_TO_SP
 
-    return {"page": best_page, "x": round(pdf_x, 2), "y": round(pdf_y, 2)}
+    return {
+        "page": best_page,
+        "x": round(pdf_x, 2),
+        "y": round(pdf_y, 2),
+        "width": round(pdf_width, 2),
+        "height": round(pdf_height, 2),
+        "depth": round(pdf_depth, 2),
+    }
 
 
 # -- Internal helpers ------------------------------------------------------
@@ -325,10 +337,8 @@ def _clean_path(path: str, strip_prefix: str) -> str:
     """
     if strip_prefix and path.startswith(strip_prefix):
         path = path[len(strip_prefix) :]
-    # Normalize leading ./
-    while path.startswith("./"):
-        path = path[2:]
-    return path
+    # Normalize leading and embedded ./ segments (for example arxiv/./main.tex).
+    return posixpath.normpath(path)
 
 
 def _find_closest_hbox(

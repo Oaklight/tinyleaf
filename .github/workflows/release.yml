@@ -59,6 +59,7 @@ jobs:
       - name: Build wheel + sdist
         run: |
           pip install --upgrade pip build
+          make bundle-vendor
           python -m build
 
       - name: Publish to PyPI

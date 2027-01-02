@@ -60,7 +60,16 @@ version = { attr = "tinyleaf.__version__" }
 where = ["src"]
 
 [tool.setuptools.package-data]
-"tinyleaf" = ["static/*.html", "static/css/*.css", "static/js/*.js", "static/assets/*.svg"]
+"tinyleaf" = [
+    "static/*.html",
+    "static/css/*.css",
+    "static/js/*.js",
+    "static/assets/*.svg",
+    "static/fonts/*.woff2",
+    "static/fonts/*.txt",
+    "static/vendor/*.js",
+    "static/vendor/*.json",
+]
 
 [tool.ruff]
 line-length = 100

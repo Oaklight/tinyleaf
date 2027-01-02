@@ -5,9 +5,16 @@ import urllib.error
 import warnings
 from unittest.mock import patch
 
+import pytest
+
 from tinyleaf import handlers, vendor
 
 ALL_MODULES = vendor.VENDOR_PACKAGES + vendor.PDFJS_FILES
+
+
+@pytest.fixture(autouse=True)
+def isolate_release_bundle(tmp_path, monkeypatch):
+    monkeypatch.setattr(vendor, "bundled_vendor_dir", lambda: str(tmp_path / "bundle"))
 
 
 def _write_manifest(vendor_dir):
@@ -48,6 +55,20 @@ def test_status_ready_when_all_files_present(tmp_path):
 def test_status_single_mode():
     result = handlers.handle_vendor_status({"config_dir": None})
     assert result == {"ready": False, "reason": "single mode"}
+
+
+def test_status_ready_from_release_bundle(tmp_path, monkeypatch):
+    bundle_dir = tmp_path / "release-vendor"
+    bundle_dir.mkdir()
+    _write_manifest(bundle_dir)
+    _touch_modules(bundle_dir)
+    monkeypatch.setattr(vendor, "bundled_vendor_dir", lambda: str(bundle_dir))
+
+    result = handlers.handle_vendor_status({"config_dir": None})
+
+    assert result["ready"] is True
+    assert result["bundled"] is True
+    assert vendor.is_vendor_available(None) is True
 
 
 def test_update_reports_partial_failure(tmp_path, monkeypatch):

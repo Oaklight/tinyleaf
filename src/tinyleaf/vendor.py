@@ -46,6 +46,12 @@ MANIFEST_FILE = "manifest.json"
 _MANIFEST_VERSION = 2
 _MAX_WORKERS = 8
 
+
+def bundled_vendor_dir():
+    """Return the read-only vendor directory generated at release time."""
+    return os.path.join(os.path.dirname(__file__), "static", "vendor")
+
+
 # Matches jsdelivr ESM cross-references: from"/npm/pkg@ver/+esm" or from "/npm/..."
 _IMPORT_RE = re.compile(r"""(from\s*["'])(/npm/[^"']+)(["'])""")
 
@@ -375,6 +381,13 @@ def is_vendor_ready(vendor_dir):
         if not os.path.exists(os.path.join(vendor_dir, local_name)):
             return False
     return True
+
+
+def is_vendor_available(config_dir):
+    """Return whether a complete user or release-bundled vendor set exists."""
+    if config_dir and is_vendor_ready(os.path.join(config_dir, "vendor")):
+        return True
+    return is_vendor_ready(bundled_vendor_dir())
 
 
 PROXY_FILE = "proxy.txt"
