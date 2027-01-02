@@ -87,6 +87,7 @@ NUITKA_FLAGS = \
 	--python-flag=no_warnings \
 	--include-package=tinyleaf \
 	--include-data-files=src/tinyleaf/static/index.html=tinyleaf/static/index.html \
+	--include-data-files=src/tinyleaf/static/login.html=tinyleaf/static/login.html \
 	--include-data-dir=src/tinyleaf/static/css=tinyleaf/static/css \
 	--include-data-dir=src/tinyleaf/static/js=tinyleaf/static/js \
 	--include-data-dir=src/tinyleaf/static/assets=tinyleaf/static/assets \
@@ -133,6 +134,7 @@ build-binary-musl: bundle-vendor
 				--python-flag=no_warnings \
 				--include-package=tinyleaf \
 				--include-data-files=src/tinyleaf/static/index.html=tinyleaf/static/index.html \
+				--include-data-files=src/tinyleaf/static/login.html=tinyleaf/static/login.html \
 				--include-data-dir=src/tinyleaf/static/css=tinyleaf/static/css \
 				--include-data-dir=src/tinyleaf/static/js=tinyleaf/static/js \
 				--include-data-dir=src/tinyleaf/static/assets=tinyleaf/static/assets \
