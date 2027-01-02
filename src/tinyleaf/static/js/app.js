@@ -1082,6 +1082,9 @@ const S = {
   pdfUrl: null,
   pdfZoom: 1.0,
   pdfTextPages: null,
+  // Text items cached per page while rendering the selectable text layer,
+  // reused by PDF search instead of fetching text content a second time.
+  pdfPageItems: new Map(),
   pdfSearchMatches: [],
   pdfSearchIndex: -1,
   // "pdf" renders the PDF viewer; "image" shows a raster preview. Guards the
@@ -2545,6 +2548,7 @@ async function openProject(name) {
   // Clear previous project state
   S.pdfDoc = null;
   S.pdfTextPages = null;
+  S.pdfPageItems = new Map();
   S.pdfSearchMatches = [];
   S.pdfSearchIndex = -1;
   closePdfSearch();
@@ -3461,6 +3465,7 @@ async function loadPDF(url, opts = {}) {
     S.pdfDoc = doc;
     if (!opts.preserveZoom) S.pdfZoom = 1.0;
     S.pdfTextPages = null;
+    S.pdfPageItems = new Map();
     S.pdfSearchMatches = [];
     S.pdfSearchIndex = -1;
     updateZoomLabel();
@@ -3562,23 +3567,44 @@ async function renderPDF() {
     canvas.dataset.pageNum = i;
     canvas.dataset.scale = scale;
     canvas.title = t("pdf_canvas_title");
-    canvas.addEventListener("click", (e) => {
-      if (!e.ctrlKey && !e.metaKey) return;
-      e.preventDefault();
-      const rect = canvas.getBoundingClientRect();
-      const pdfX = (e.clientX - rect.left) / parseFloat(canvas.dataset.scale);
-      const pdfY = (e.clientY - rect.top) / parseFloat(canvas.dataset.scale);
-      syncTexInverseSearch(parseInt(canvas.dataset.pageNum), pdfX, pdfY);
-    });
-    // Wrap canvas in a positioned container for search highlight overlays
+    // Wrap canvas in a positioned container for the text layer and search
+    // highlight overlays.
     const wrapper = document.createElement("div");
     wrapper.className = "pdf-page-wrapper";
     wrapper.dataset.pageNum = i;
     wrapper.appendChild(canvas);
+    wrapper.addEventListener("click", (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const pdfX = (e.clientX - rect.left) / scale;
+      const pdfY = (e.clientY - rect.top) / scale;
+      syncTexInverseSearch(i, pdfX, pdfY);
+    });
+    const textLayerDiv = document.createElement("div");
+    textLayerDiv.className = "textLayer";
+    textLayerDiv.style.setProperty("--scale-factor", String(scale));
+    wrapper.appendChild(textLayerDiv);
     container.appendChild(wrapper);
     const ctx = canvas.getContext("2d");
     ctx.scale(dpr, dpr);
     await page.render({ canvasContext: ctx, viewport }).promise;
+    if (gen !== S.pdfRenderGen || S.pdfDoc !== doc) return;
+    // Overlay a selectable text layer so a dragged range is highlighted with
+    // the accent color and its text can be copied.
+    const textContent = await page.getTextContent();
+    S.pdfPageItems.set(i, textContent.items);
+    if (gen !== S.pdfRenderGen || S.pdfDoc !== doc) return;
+    try {
+      const textLayer = new pdfjsLib.TextLayer({
+        textContentSource: textContent,
+        container: textLayerDiv,
+        viewport,
+      });
+      await textLayer.render();
+    } catch (err) {
+      console.warn("PDF text layer:", err.message);
+    }
     if (gen !== S.pdfRenderGen || S.pdfDoc !== doc) return;
   }
   if (gen !== S.pdfRenderGen || S.pdfDoc !== doc) return;
@@ -3716,9 +3742,14 @@ async function extractPdfText() {
   if (!S.pdfDoc) return;
   const pages = [];
   for (let i = 1; i <= S.pdfDoc.numPages; i++) {
-    const page = await S.pdfDoc.getPage(i);
-    const content = await page.getTextContent();
-    pages.push({ pageNum: i, items: content.items });
+    let items = S.pdfPageItems.get(i);
+    if (!items) {
+      const page = await S.pdfDoc.getPage(i);
+      const content = await page.getTextContent();
+      items = content.items;
+      S.pdfPageItems.set(i, items);
+    }
+    pages.push({ pageNum: i, items });
   }
   S.pdfTextPages = pages;
 }

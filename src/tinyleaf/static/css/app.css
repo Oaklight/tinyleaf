@@ -768,8 +768,33 @@ tr.diff-row-ctx .diff-code { color: var(--text); }
 }
 #editor-container .cm-editor .cm-activeLine { background: var(--bg-hover); }
 #editor-container .cm-editor .cm-activeLineGutter { background: var(--bg-hover); }
-#editor-container .cm-editor .cm-selectionBackground { background: color-mix(in srgb, var(--accent) 20%, transparent); }
-#editor-container .cm-editor .cm-cursor { border-left-color: var(--accent); }
+/* Selection layer rules must outrank CodeMirror's base theme, which styles
+   `.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground`
+   with higher specificity than a plain `.cm-selectionBackground` selector. */
+#editor-container .cm-editor .cm-selectionLayer .cm-selectionBackground,
+#editor-container .cm-editor.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground {
+  background: color-mix(in srgb, var(--accent) 28%, transparent) !important;
+}
+#editor-container .cm-editor .cm-content ::selection,
+#editor-container .cm-editor .cm-content::selection {
+  background: color-mix(in srgb, var(--accent) 28%, transparent) !important;
+  color: inherit;
+}
+#editor-container .cm-editor .cm-cursor,
+#editor-container .cm-editor .cm-dropCursor {
+  border-left: 2px solid var(--accent) !important;
+}
+#editor-container .cm-editor .cm-selectionMatch {
+  background: color-mix(in srgb, var(--blue) 22%, transparent);
+  border-radius: 2px;
+}
+#editor-container .cm-editor .cm-searchMatch {
+  background: color-mix(in srgb, var(--orange) 30%, transparent);
+  outline: 1px solid color-mix(in srgb, var(--orange) 60%, transparent);
+}
+#editor-container .cm-editor .cm-searchMatch.cm-searchMatch-selected {
+  background: color-mix(in srgb, var(--orange) 55%, transparent);
+}
 #editor-container .cm-editor { background: var(--bg); }
 
 /* ── PDF Viewer ── */
@@ -846,6 +871,56 @@ tr.diff-row-ctx .diff-code { color: var(--text); }
 .pdf-page-wrapper {
   position: relative;
   display: inline-block;
+}
+
+/* Selectable, transparent PDF text layer laid over each page canvas.
+   Span geometry is styled inline by pdf.js; these rules supply the
+   positioning, invisible glyphs, and the colored selection highlight. */
+.pdf-page-wrapper .textLayer {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  opacity: 1;
+  line-height: 1;
+  text-align: initial;
+  text-size-adjust: none;
+  forced-color-adjust: none;
+  transform-origin: 0 0;
+  z-index: 1;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.pdf-page-wrapper .textLayer span,
+.pdf-page-wrapper .textLayer br {
+  color: transparent;
+  position: absolute;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0% 0%;
+}
+.pdf-page-wrapper .textLayer span.markedContent {
+  top: 0;
+  height: 0;
+}
+.pdf-page-wrapper .textLayer ::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.pdf-page-wrapper .textLayer br::selection {
+  background: transparent;
+}
+.pdf-page-wrapper .textLayer .endOfContent {
+  display: block;
+  position: absolute;
+  inset: 100% 0 0;
+  z-index: -1;
+  cursor: default;
+  user-select: none;
+}
+.pdf-page-wrapper .textLayer.selecting .endOfContent {
+  top: 0;
+}
+#pdf-container.synctex-ready .textLayer span {
+  cursor: crosshair;
 }
 
 #pdf-toolbar {
