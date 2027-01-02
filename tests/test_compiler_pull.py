@@ -147,3 +147,42 @@ def test_pull_progress_state_is_recorded(tmp_path, monkeypatch):
     assert record["layers_done"] == 1
     assert any("Pull complete" in line for line in record["lines"])
     assert record["finished_at"] >= record["started_at"]
+
+
+def test_docker_image_and_latexmk_probes_are_cached(tmp_path, monkeypatch):
+    bindir, calls_log, state = _fake_docker(tmp_path)
+    _env(monkeypatch, bindir, calls_log, state, mirror_fails=False)
+    compiler.clear_probe_caches()
+
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "main.tex").write_text(
+        "\\documentclass{article}\\begin{document}x\\end{document}\n",
+        encoding="utf-8",
+    )
+
+    async def run_compile():
+        compile_id = await compiler.start_compile(
+            project_dir=str(project),
+            main_file="main.tex",
+            engine="pdflatex",
+            use_docker=True,
+            docker_image="cached/test:tag",
+        )
+        job = compiler.get_job(compile_id)
+        try:
+            await asyncio.wait_for(job.wait(), timeout=30)
+        finally:
+            compiler._jobs.pop(compile_id, None)
+
+    try:
+        asyncio.run(run_compile())
+        asyncio.run(run_compile())
+        calls = _calls(calls_log)
+        assert sum(1 for c in calls if c.startswith("image inspect ")) == 1
+        # One latexmk probe and one compile run on the second compile.
+        probe_runs = [c for c in calls if c.startswith("run ") and "which latexmk" in c]
+        assert len(probe_runs) == 1
+        assert sum(1 for c in calls if "latexmk -pdf" in c) == 2
+    finally:
+        compiler.clear_probe_caches()

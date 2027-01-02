@@ -88,3 +88,106 @@ def test_docker_run_prefix_without_posix_uid(monkeypatch):
     assert "--user" not in prefix
     assert "HOME=/tmp" not in prefix
     assert prefix[-5:] == ["-v", "/tmp/proj:/workspace", "-w", "/workspace", "img:tag"]
+
+
+def test_needs_bibtex_reuses_current_bibliography(tmp_path):
+    aux = tmp_path / "main.aux"
+    bbl = tmp_path / "main.bbl"
+    aux.write_text("\\bibdata{refs}\n\\citation{key1}\n", encoding="utf-8")
+
+    # Missing .bbl requires bibtex.
+    assert compiler._needs_bibtex(str(aux), str(bbl), str(tmp_path)) is True
+
+    bbl.write_text("\\begin{thebibliography}{1}\\bibitem{key1} X\n", encoding="utf-8")
+    assert compiler._needs_bibtex(str(aux), str(bbl), str(tmp_path)) is False
+
+    # A new citation key is not in the existing .bbl.
+    aux.write_text("\\bibdata{refs}\n\\citation{key1,key2}\n", encoding="utf-8")
+    assert compiler._needs_bibtex(str(aux), str(bbl), str(tmp_path)) is True
+
+    # A .bib source newer than the .bbl forces bibtex even when keys match.
+    aux.write_text("\\bibdata{refs}\n\\citation{key1}\n", encoding="utf-8")
+    bib = tmp_path / "refs.bib"
+    bib.write_text("@misc{key1, title={X}}\n", encoding="utf-8")
+    newer = bbl.stat().st_mtime + 10
+    import os
+
+    os.utime(bib, (newer, newer))
+    assert compiler._needs_bibtex(str(aux), str(bbl), str(tmp_path)) is True
+
+
+def test_log_needs_rerun_markers(tmp_path):
+    log = tmp_path / "main.log"
+    log.write_text("Output written on main.pdf (1 page).\n", encoding="utf-8")
+    assert compiler._log_needs_rerun(str(log)) is False
+    log.write_text("LaTeX Warning: Label(s) may have changed. Rerun to get...\n", encoding="utf-8")
+    assert compiler._log_needs_rerun(str(log)) is True
+
+
+def test_fallback_compile_is_incremental(tmp_path, monkeypatch):
+    import asyncio
+    import os
+
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    calls = tmp_path / "calls.log"
+
+    engine = bindir / "pdflatex"
+    engine.write_text(
+        """#!/bin/sh
+echo "pdflatex $@" >> "$TLOG"
+for last; do :; done
+base="${last%.tex}"
+if [ ! -f "$base.aux" ]; then
+  printf '\\\\relax\\n\\\\bibdata{refs}\\n\\\\citation{key1}\\n' > "$base.aux"
+fi
+: > "$base.pdf"
+echo "Output written on $base.pdf" > "$base.log"
+exit 0
+""",
+        encoding="utf-8",
+    )
+    engine.chmod(0o755)
+    bibtex = bindir / "bibtex"
+    bibtex.write_text(
+        """#!/bin/sh
+echo "bibtex $@" >> "$TLOG"
+base="$1"
+printf '\\\\begin{thebibliography}{1}\\\\bibitem{key1} X\\n' > "$base.bbl"
+exit 0
+""",
+        encoding="utf-8",
+    )
+    bibtex.chmod(0o755)
+
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "main.tex").write_text("x\n", encoding="utf-8")
+    (project / "refs.bib").write_text("@misc{key1, title={X}}\n", encoding="utf-8")
+
+    monkeypatch.setenv("PATH", f"{bindir}{os.pathsep}{os.environ['PATH']}")
+    monkeypatch.setenv("TLOG", str(calls))
+
+    def run_once():
+        job = compiler.CompileJob(
+            "fallback-test",
+            str(project),
+            "main.tex",
+            "pdflatex",
+            use_docker=False,
+            docker_image="unused",
+        )
+        rc = asyncio.run(compiler._run_fallback_compile(job, [], "pdflatex", "main.tex"))
+        assert rc == 0
+
+    run_once()
+    first = calls.read_text(encoding="utf-8").splitlines()
+    assert sum(1 for c in first if c.startswith("pdflatex")) == 2
+    assert sum(1 for c in first if c.startswith("bibtex")) == 1
+
+    calls.write_text("", encoding="utf-8")
+    run_once()
+    second = calls.read_text(encoding="utf-8").splitlines()
+    # Unchanged bibliography and settled references need one engine pass only.
+    assert sum(1 for c in second if c.startswith("pdflatex")) == 1
+    assert not any(c.startswith("bibtex") for c in second)
