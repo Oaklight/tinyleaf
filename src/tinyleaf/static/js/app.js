@@ -6166,9 +6166,78 @@ function matchesKeybinding(e, id) {
   return e.key === b.key || e.key.toLowerCase() === b.key.toLowerCase();
 }
 
+// Remember the last workspace region the user interacted with, so Ctrl/Cmd+F
+// can pick the search that matches the active pane even when focus stays on
+// <body> (for example after a PDF text drag or a canvas click).
+let _lastSearchRegion = "editor";
+
+function _searchRegionOf(el) {
+  if (!el || typeof el.closest !== "function") return null;
+  if (el.closest("#sidebar")) return "sidebar";
+  if (el.closest("#pdf-pane")) return "pdf";
+  if (el.closest("#editor-pane")) return "editor";
+  return null;
+}
+
+function _trackSearchRegion(el) {
+  const region = _searchRegionOf(el);
+  if (region) _lastSearchRegion = region;
+}
+
+function getSearchRegion() {
+  const active = _searchRegionOf(document.activeElement);
+  if (active === "sidebar") return "sidebar";
+  const editorPane = document.getElementById("editor-pane");
+  const pdfPane = document.getElementById("pdf-pane");
+  if (editorPane && editorPane.classList.contains("hidden")) return "pdf";
+  if (pdfPane && pdfPane.classList.contains("collapsed")) return "editor";
+  if (active) return active;
+  if (_lastSearchRegion === "sidebar") {
+    const sidebar = document.getElementById("sidebar");
+    if (!sidebar || sidebar.classList.contains("collapsed")) return "editor";
+  }
+  return _lastSearchRegion;
+}
+
+function openSidebarSearch() {
+  const sidebar = document.getElementById("sidebar");
+  if (sidebar && sidebar.classList.contains("collapsed")) toggleSidebar();
+  switchSidebarTab("search");
+  const input = document.getElementById("project-search-input");
+  if (input) {
+    input.focus();
+    input.select();
+  }
+}
+
+function openContextSearch() {
+  const region = getSearchRegion();
+  if (region === "pdf") {
+    openPdfSearch();
+  } else if (region === "sidebar") {
+    openSidebarSearch();
+  } else if (S.editorView) {
+    openSearchPanel(S.editorView);
+  } else if (S.pdfDoc) {
+    openPdfSearch();
+  }
+}
+
 function setupKeybindings() {
   const settings = S._globalSettings || {};
   loadKeybindings(settings.keybindings || {});
+
+  document.addEventListener("pointerdown", (e) => _trackSearchRegion(e.target), true);
+  document.addEventListener("focusin", (e) => _trackSearchRegion(e.target), true);
+
+  // Capture phase: intercept Find before CodeMirror's search keymap or the
+  // browser's own find bar can handle it.
+  document.addEventListener("keydown", (e) => {
+    if (!matchesKeybinding(e, "find") && !matchesKeybinding(e, "pdf_search")) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openContextSearch();
+  }, true);
 
   document.addEventListener("keydown", (e) => {
     if (matchesKeybinding(e, "save")) { e.preventDefault(); saveCurrentFile(); return; }
@@ -6206,18 +6275,6 @@ function setupKeybindings() {
       e.preventDefault();
       cycleTabs(isPrev ? -1 : 1);
       return;
-    }
-    if (matchesKeybinding(e, "pdf_search")) {
-      const pdfPane = document.getElementById("pdf-pane");
-      const editorPane = document.getElementById("editor-pane");
-      const inPdfPane = pdfPane && pdfPane.contains(document.activeElement);
-      const pdfOnly = editorPane && editorPane.classList.contains("hidden");
-      if (inPdfPane || pdfOnly) {
-        e.preventDefault();
-        e.stopPropagation();
-        openPdfSearch();
-        return;
-      }
     }
     if (e.key === "Escape") { closePdfSearch(); closeModal(); closeContextMenu(); closeQuickOpen(); document.getElementById("settings-popup").classList.remove("open"); document.getElementById("shortcuts-popup").classList.remove("open"); document.getElementById("wordcount-popup").classList.remove("open"); if (document.getElementById("diff-pane").classList.contains("open")) closeDiffPane(); }
   });
